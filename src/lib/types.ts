@@ -27,6 +27,8 @@ export type SceneMeta = {
   updatedAt: number;
   /** PNG data URL used as a preview card on the dashboard. */
   thumbnail: string | null;
+  /** When the drawing was moved to the trash; missing or null means it isn't in the trash. */
+  deletedAt?: number | null;
 };
 
 export type SceneContent = {
@@ -35,5 +37,15 @@ export type SceneContent = {
 };
 
 export type Scene = SceneMeta & SceneContent;
+
+export type SnapshotId = string;
+
+/** A saved earlier version of a drawing, for version history. */
+export type Snapshot = SceneContent & {
+  id: SnapshotId;
+  sceneId: SceneId;
+  createdAt: number;
+  thumbnail: string | null;
+};
 
 export type StoredFile = BinaryFileData;

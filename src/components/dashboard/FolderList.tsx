@@ -11,13 +11,19 @@ type Props = {
   onCreate: () => void;
   onRename: (folder: Folder) => void;
   onDelete: (folder: Folder) => void;
+  trashCount: number;
+  trashOpen: boolean;
+  onOpenTrash: () => void;
+  children?: React.ReactNode;
 };
 
-export function FolderList({ folders, selected, onSelect, onCreate, onRename, onDelete }: Props) {
+export function FolderList(props: Props) {
+  const { folders, selected, onSelect, onCreate, onRename, onDelete, trashOpen } = props;
+  const isActive = (folder: FolderFilter) => !trashOpen && selected === folder;
   return (
     <nav className={styles.sidebar} aria-label="Folders">
-      <FolderButton label="All drawings" active={selected === "all"} onClick={() => onSelect("all")} />
-      <FolderButton label="Not in a folder" active={selected === null} onClick={() => onSelect(null)} />
+      <FolderButton label="All drawings" active={isActive("all")} onClick={() => onSelect("all")} />
+      <FolderButton label="Not in a folder" active={isActive(null)} onClick={() => onSelect(null)} />
 
       <div className={styles.sidebarHeading}>
         <span>Folders</span>
@@ -28,7 +34,7 @@ export function FolderList({ folders, selected, onSelect, onCreate, onRename, on
 
       {folders.map((folder) => (
         <div key={folder.id} className={styles.folderRow}>
-          <FolderButton label={folder.name} active={selected === folder.id} onClick={() => onSelect(folder.id)} />
+          <FolderButton label={folder.name} active={isActive(folder.id)} onClick={() => onSelect(folder.id)} />
           <button className={styles.iconButton} onClick={() => onRename(folder)} aria-label={`Rename ${folder.name}`} title="Rename">
             ✎
           </button>
@@ -37,6 +43,14 @@ export function FolderList({ folders, selected, onSelect, onCreate, onRename, on
           </button>
         </div>
       ))}
+
+      <div className={styles.sidebarSpacer} />
+      <FolderButton
+        label={props.trashCount ? `Trash (${props.trashCount})` : "Trash"}
+        active={trashOpen}
+        onClick={props.onOpenTrash}
+      />
+      {props.children}
     </nav>
   );
 }

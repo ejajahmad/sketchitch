@@ -2,7 +2,7 @@ import type { ExcalidrawInitialDataState } from "@excalidraw/excalidraw/types";
 import { getFiles } from "@/lib/files";
 import { loadLibrary } from "@/lib/library";
 import { getImageFileIds } from "@/lib/sceneState";
-import { getScene } from "@/lib/scenes";
+import { getScene, isInTrash } from "@/lib/scenes";
 import { getTheme } from "@/lib/theme";
 
 export type LoadedBoard = {
@@ -11,10 +11,10 @@ export type LoadedBoard = {
   initialData: ExcalidrawInitialDataState;
 };
 
-/** Reads everything the editor needs to open a drawing. Returns null if it doesn't exist. */
+/** Reads everything the editor needs to open a drawing. Returns null if it doesn't exist or is in the trash. */
 export async function loadBoard(sceneId: string): Promise<LoadedBoard | null> {
   const scene = await getScene(sceneId);
-  if (!scene) return null;
+  if (!scene || isInTrash(scene)) return null;
   const [files, libraryItems] = await Promise.all([
     getFiles(getImageFileIds(scene.elements)),
     loadLibrary(),

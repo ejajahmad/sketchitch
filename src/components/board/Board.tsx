@@ -17,9 +17,12 @@ import { exportSlidesToPdf, exportSlidesToPptx } from "@/lib/slideExport";
 import { getSlides } from "@/lib/slides";
 import { Loading } from "@/components/ui/Loading";
 import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
+import type { Snapshot } from "@/lib/types";
 import styles from "./Board.module.css";
 import { loadBoard, type LoadedBoard } from "./loadBoard";
+import { HistoryPanel } from "./HistoryPanel";
 import { Presenter } from "./Presenter";
+import { restoreVersion } from "./restoreVersion";
 import { TopBar } from "./TopBar";
 import { useAutosave } from "./useAutosave";
 
@@ -42,7 +45,7 @@ export function Board({ sceneId }: { sceneId: string }) {
   if (state.status === "missing") {
     return (
       <p className={styles.message}>
-        This drawing doesn&apos;t exist in this browser. <Link href={routes.drawings}>See all drawings</Link>
+        This drawing isn&apos;t in this browser, or it&apos;s in the trash. <Link href={routes.drawings}>See all drawings</Link>
       </p>
     );
   }
@@ -56,6 +59,7 @@ function Editor({ board }: { board: LoadedBoard }) {
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const [name, setName] = useState(board.name);
   const [presentation, setPresentation] = useState<Presentation | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   // The editor only follows the app-wide theme (switched by the toggle in the
   // top bar). It never writes it back: while switching, the editor briefly
   // reports its old theme, and syncing that back would flip the theme forever.
@@ -95,6 +99,18 @@ function Editor({ board }: { board: LoadedBoard }) {
     router.push(routes.drawing(scene.id));
   };
 
+  const handleRestoreVersion = async (snapshot: Snapshot) => {
+    if (!api) return;
+    setHistoryOpen(false);
+    try {
+      await restoreVersion(api, board.sceneId, snapshot);
+      api.setToast({ message: "Version restored. Press Ctrl/Cmd+Z to undo.", closable: true, duration: 5000 });
+    } catch (error) {
+      console.error(error);
+      api.setToast({ message: "Couldn't restore that version. Please try again.", closable: true });
+    }
+  };
+
   const handlePresent = async () => {
     const deck = getDeck();
     if (!deck) return;
@@ -126,6 +142,7 @@ function Editor({ board }: { board: LoadedBoard }) {
             <MainMenu.ItemLink href={REPO_URL}>Source code on GitHub</MainMenu.ItemLink>
           </MainMenu.Group>
           <MainMenu.Separator />
+          <MainMenu.Item onSelect={() => setHistoryOpen(true)}>Version history</MainMenu.Item>
           <MainMenu.DefaultItems.LoadScene />
           <MainMenu.DefaultItems.SaveToActiveFile />
           <MainMenu.DefaultItems.Export />
@@ -141,6 +158,14 @@ function Editor({ board }: { board: LoadedBoard }) {
           <MainMenu.DefaultItems.ChangeCanvasBackground />
         </MainMenu>
       </Excalidraw>
+
+      {historyOpen && (
+        <HistoryPanel
+          sceneId={board.sceneId}
+          onRestore={(snapshot) => void handleRestoreVersion(snapshot)}
+          onClose={() => setHistoryOpen(false)}
+        />
+      )}
 
       {presentation && (
         <Presenter

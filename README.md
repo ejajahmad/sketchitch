@@ -38,9 +38,19 @@ drawings never leave your device.
 
 ### Your drawings
 - **Autosave** to the browser (IndexedDB) shortly after every change
-- **Drawings page** with previews, search, folders, rename, duplicate, move and delete
+- **Drawings page** with previews, search, folders, rename, duplicate and move
 - Open and save `.excalidraw` files; export PNG and SVG images
 - Personal **shape library**, saved locally
+
+### Keeping drawings safe
+- **Trash**: deleted drawings can be restored for 30 days (with an Undo right after deleting)
+- **Version history**: a version is saved every 10 minutes while you edit; restore
+  any of the last 50 from the editor menu (and undo the restore with Ctrl/Cmd+Z)
+- **Backup and restore**: download everything (drawings, folders, images) as one
+  `.zip`, and restore it in any browser. Restoring never overwrites newer work
+- **Sync to a folder** (Chrome and Edge): keep every drawing as a `.excalidraw`
+  file in a folder on your computer. Put it in Dropbox, iCloud Drive or Google
+  Drive to carry drawings between computers
 
 ### Presenting
 - Every **frame becomes a slide**
@@ -61,11 +71,13 @@ Everything happens in the browser. There is no backend and no account:
 |---|---|
 | Drawings, folders, previews | IndexedDB in your browser |
 | Images inside drawings | IndexedDB, stored once and shared between drawings |
+| Version history, trash | IndexedDB |
 | Shape library | IndexedDB |
 | Light/dark choice | `localStorage` |
+| Sync folder (optional) | A folder you choose, as `.excalidraw` files |
 
-> **Note:** clearing your browser's site data deletes your drawings. Use
-> **Save to…** in the editor menu to keep a copy as a file.
+> **Note:** clearing your browser's site data deletes your drawings. Download a
+> backup or turn on folder sync from the drawings page to keep a copy elsewhere.
 
 ## Getting started
 
@@ -102,11 +114,16 @@ Then open <http://localhost:3000>.
 | Your drawings | `/drawings` | Every drawing with previews, folders and search |
 
 **In the editor:**
-- The **☰ menu** has *Go to* links (all drawings, new drawing, home page), file
-  open/save, image export and slide export.
+- The **☰ menu** has *Go to* links (all drawings, new drawing, home page),
+  **Version history**, file open/save, image export and slide export.
 - The **top bar** holds the drawing's name (click to rename), the light/dark
   toggle and **Present**.
 - Press **F** for the frame tool. Each frame is one slide, in the order you created them.
+
+**On the drawings page**, the sidebar has the **Trash** and a *Keep drawings safe*
+section with **Download backup**, **Restore backup…** and **Sync to a folder**.
+Browsers forget folder access between visits, so after reopening the app you may
+need to click **Reconnect** once.
 
 ## Project structure
 
@@ -120,13 +137,20 @@ src/
 │   ├── layout.tsx            # Root layout and theme boot script
 │   └── globals.css           # Colours, theme, shared animations
 ├── components/
-│   ├── board/                # Editor, autosave hook, presenter, top bar
-│   ├── dashboard/            # Drawings grid, cards, folder list
+│   ├── board/                # Editor, autosave, presenter, top bar, version history
+│   ├── dashboard/            # Drawings grid, cards, folders, trash, backup & sync
 │   ├── landing/              # Landing page and hero sketch
 │   └── ui/                   # Theme toggle, dialogs, loading, page transitions
 └── lib/
     ├── db.ts                 # IndexedDB setup
-    ├── scenes.ts             # Create, read, save, rename, move, delete drawings
+    ├── scenes.ts             # Create, read, save, rename, move, trash, delete drawings
+    ├── trash.ts              # 30-day trash rules
+    ├── history.ts            # Version history snapshots
+    ├── drawingFile.ts        # .excalidraw file format and merge rules
+    ├── backup.ts             # .zip backup and restore
+    ├── sync.ts               # Two-way folder sync rules
+    ├── folderSync.ts         # Keeps the chosen folder in sync while the app is open
+    ├── settings.ts           # Small app settings store
     ├── folders.ts            # Folder storage
     ├── files.ts              # Image storage
     ├── library.ts            # Shape library storage
@@ -159,6 +183,14 @@ src/
   off when the system asks for reduced motion.
 - **Exports.** `jspdf` and `pptxgenjs` are loaded only when you export, to keep
   the editor fast to open.
+- **Backups and sync** share one file format: a standard `.excalidraw` file with
+  images embedded and an extra `sketchitch` field (id, folder, timestamps, trash
+  state). Each file still opens in Excalidraw. When two copies differ, the one
+  edited most recently wins; neither side ever overwrites newer work. Backups are
+  zipped with [`fflate`](https://github.com/101arrowz/fflate). Folder sync uses
+  the File System Access API, so it needs Chrome or Edge.
+- **Storage upgrades.** The database is versioned; each version only adds what it
+  introduced, so existing drawings survive upgrades.
 
 ## Testing
 
@@ -169,8 +201,9 @@ npm test
 ```
 
 They cover drawing and folder storage, images and library, search and sorting,
-slide ordering and presenter keys, autosave timing, theme selection and
-small helpers.
+slide ordering and presenter keys, autosave timing, theme selection, trash and
+version history, the file format, backup round trips, folder sync (against an
+in-memory folder), the database upgrade and small helpers.
 
 ## Roadmap
 

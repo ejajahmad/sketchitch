@@ -219,3 +219,99 @@
   color: var(--muted);
   font-size: 12px;
 }
+
+/* ---------- Trash ---------- */
+
+.sidebarSpacer {
+  flex: 1;
+  min-height: 16px;
+}
+
+.viewHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  animation: fade-up var(--slow) var(--ease-out) both;
+}
+
+.viewHeader h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.trashed .preview img {
+  opacity: 0.6;
+  filter: grayscale(0.4);
+}
+
+/* ---------- Backup & sync ---------- */
+
+.safety {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 4px;
+}
+
+.safety .sidebarHeading {
+  margin-top: 10px;
+}
+
+.safetyGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.safetyLabel {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.safetyStatus {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.safetyButton {
+  font-size: 13px;
+  padding: 6px 10px;
+  text-align: left;
+}
+
+/* ---------- Notice ---------- */
+
+.notice {
+  position: fixed;
+  /* Centred with margins, not translate, because fade-up animates translate. */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: fade-up var(--medium) var(--ease-out) both;
+  z-index: 20;
+  max-width: calc(100vw - 32px);
+}
+
+.notice button:not(.iconButton) {
+  font-size: 13px;
+  padding: 4px 10px;
+}

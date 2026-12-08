@@ -22,6 +22,13 @@ export async function renameFolder(id: FolderId, name: string): Promise<void> {
   await db.put("folders", { ...folder, name: requireName(name) });
 }
 
+/** Makes sure a folder with this id exists (used when restoring drawings into it). */
+export async function ensureFolder(folder: Pick<Folder, "id" | "name">): Promise<void> {
+  const db = await getDb();
+  if (await db.getKey("folders", folder.id)) return;
+  await db.put("folders", { id: folder.id, name: requireName(folder.name), createdAt: Date.now() });
+}
+
 /** Deletes the folder but keeps its drawings, moving them to the top level. */
 export async function deleteFolder(id: FolderId): Promise<void> {
   const db = await getDb();

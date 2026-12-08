@@ -8,7 +8,7 @@ import { createFolder, deleteFolder, listFolders, renameFolder } from "../folder
 import { loadLibrary, saveLibrary } from "../library";
 import {
   createScene,
-  deleteScene,
+  deleteSceneForever,
   duplicateScene,
   getScene,
   listScenes,
@@ -93,10 +93,10 @@ describe("scenes", () => {
     });
   });
 
-  it("deletes a drawing and its content", async () => {
+  it("deletes a drawing and its content for good", async () => {
     const keep = await createScene();
     const remove = await createScene();
-    await deleteScene(remove.id);
+    await deleteSceneForever(remove.id);
     expect((await listScenes()).map((s) => s.id)).toEqual([keep.id]);
     expect(await getScene(remove.id)).toBeNull();
   });

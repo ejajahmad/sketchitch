@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FolderSyncStarter } from "@/components/ui/FolderSyncStarter";
 import { APP_NAME } from "@/lib/config";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -18,7 +19,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             rather than next/script (which runs it after hydration starts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <FolderSyncStarter />
+      </body>
     </html>
   );
 }

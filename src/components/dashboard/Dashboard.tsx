@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useFolderSync } from "@/components/ui/useFolderSync";
 import { APP_NAME } from "@/lib/config";
 import { filterScenes, type FolderFilter } from "@/lib/dashboard";
 import { createFolder, deleteFolder, listFolders, renameFolder } from "@/lib/folders";
@@ -13,29 +14,42 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useDialog } from "@/components/ui/useDialog";
 import {
   createScene,
-  deleteScene,
+  deleteSceneForever,
   duplicateScene,
   listScenes,
+  listTrashedScenes,
   moveScene,
+  moveSceneToTrash,
   renameScene,
+  restoreSceneFromTrash,
 } from "@/lib/scenes";
+import { emptyTrash, purgeExpiredTrash } from "@/lib/trash";
 import type { Folder, FolderId, SceneMeta } from "@/lib/types";
 import styles from "./Dashboard.module.css";
 import { FolderList } from "./FolderList";
+import { SafetyPanel } from "./SafetyPanel";
 import { SceneCard } from "./SceneCard";
+import { TrashView } from "./TrashView";
 
-type DashboardData = { scenes: SceneMeta[]; folders: Folder[] };
+type DashboardData = { scenes: SceneMeta[]; trash: SceneMeta[]; folders: Folder[]; loadedAt: number };
+type Notice = { message: string; undo?: () => Promise<void> };
 
 async function loadDashboardData(): Promise<DashboardData> {
-  const [scenes, folders] = await Promise.all([listScenes(), listFolders()]);
-  return { scenes, folders };
+  await purgeExpiredTrash();
+  const [scenes, trash, folders] = await Promise.all([listScenes(), listTrashedScenes(), listFolders()]);
+  return { scenes, trash, folders, loadedAt: Date.now() };
 }
 
 export function Dashboard() {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [scenes, setScenes] = useState<SceneMeta[]>([]);
+  const [trash, setTrash] = useState<SceneMeta[]>([]);
+  const [loadedAt, setLoadedAt] = useState(0);
   const [folders, setFolders] = useState<Folder[]>([]);
+  const [trashOpen, setTrashOpen] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const { importCount } = useFolderSync();
   const [selectedFolder, setSelectedFolder] = useState<FolderFilter>("all");
   const [query, setQuery] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -43,7 +57,9 @@ export function Dashboard() {
 
   const showData = useCallback((data: DashboardData) => {
     setScenes(data.scenes);
+    setTrash(data.trash);
     setFolders(data.folders);
+    setLoadedAt(data.loadedAt);
     setLoaded(true);
   }, []);
 
@@ -57,7 +73,15 @@ export function Dashboard() {
     return () => {
       cancelled = true;
     };
-  }, [showData]);
+    // importCount: drawings arrived from the sync folder.
+  }, [showData, importCount]);
+
+  // Notices fade away on their own.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 6000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   // New drawings go into the folder being viewed, if any.
   const currentFolderId: FolderId | null = selectedFolder === "all" ? null : selectedFolder;
@@ -113,14 +137,38 @@ export function Dashboard() {
     if (name) await runAndReload(() => renameScene(scene.id, name))();
   };
 
-  const handleDeleteScene = async (scene: SceneMeta) => {
+  // Moving to the trash is undoable, so it doesn't ask first.
+  const handleTrashScene = async (scene: SceneMeta) => {
+    await runAndReload(() => moveSceneToTrash(scene.id))();
+    setNotice({
+      message: `"${scene.name}" moved to the trash.`,
+      undo: runAndReload(() => restoreSceneFromTrash(scene.id)),
+    });
+  };
+
+  const handleDeleteForever = async (scene: SceneMeta) => {
     const confirmed = await askConfirm({
-      title: `Delete "${scene.name}"?`,
-      message: "This can't be undone.",
-      confirmLabel: "Delete",
+      title: `Delete "${scene.name}" for good?`,
+      message: "It and its version history will be gone. This can't be undone.",
+      confirmLabel: "Delete forever",
       danger: true,
     });
-    if (confirmed) await runAndReload(() => deleteScene(scene.id))();
+    if (confirmed) await runAndReload(() => deleteSceneForever(scene.id))();
+  };
+
+  const handleEmptyTrash = async () => {
+    const confirmed = await askConfirm({
+      title: "Empty the trash?",
+      message: `${trash.length} drawing${trash.length === 1 ? "" : "s"} will be deleted for good. This can't be undone.`,
+      confirmLabel: "Empty trash",
+      danger: true,
+    });
+    if (confirmed) await runAndReload(emptyTrash)();
+  };
+
+  const selectFolder = (folder: FolderFilter) => {
+    setTrashOpen(false);
+    setSelectedFolder(folder);
   };
 
   const visibleScenes = filterScenes(scenes, selectedFolder, query);
@@ -160,14 +208,30 @@ export function Dashboard() {
         <FolderList
           folders={folders}
           selected={selectedFolder}
-          onSelect={setSelectedFolder}
+          onSelect={selectFolder}
           onCreate={() => void handleCreateFolder()}
           onRename={(folder) => void handleRenameFolder(folder)}
           onDelete={(folder) => void handleDeleteFolder(folder)}
-        />
+          trashCount={trash.length}
+          trashOpen={trashOpen}
+          onOpenTrash={() => setTrashOpen(true)}
+        >
+          <SafetyPanel
+            onRestored={(message) => void runAndReload(async () => setNotice({ message }))()}
+            onError={(message) => setNotice({ message })}
+          />
+        </FolderList>
 
         <main className={styles.main}>
-          {loaded && visibleScenes.length === 0 ? (
+          {trashOpen ? (
+            <TrashView
+              scenes={trash}
+              now={loadedAt}
+              onRestore={(s) => void runAndReload(() => restoreSceneFromTrash(s.id))()}
+              onDeleteForever={(s) => void handleDeleteForever(s)}
+              onEmpty={() => void handleEmptyTrash()}
+            />
+          ) : loaded && visibleScenes.length === 0 ? (
             <p className={styles.emptyState}>
               {query ? "No drawings match your search." : "No drawings here yet. Create one to get started."}
             </p>
@@ -182,16 +246,40 @@ export function Dashboard() {
                   onRename={(s) => void handleRenameScene(s)}
                   onDuplicate={(s) => void runAndReload(() => duplicateScene(s.id))()}
                   onMove={(s, folderId) => void runAndReload(() => moveScene(s.id, folderId))()}
-                  onDelete={(s) => void handleDeleteScene(s)}
+                  onDelete={(s) => void handleTrashScene(s)}
                 />
               ))}
             </div>
           )}
-          <p className={styles.footnote}>
-            Drawings are saved in this browser only. Use the editor&apos;s menu to save a copy as a file.
-          </p>
+          {!trashOpen && (
+            <p className={styles.footnote}>
+              Drawings are saved in this browser. Download a backup or sync to a folder to keep a copy elsewhere.
+            </p>
+          )}
         </main>
       </div>
+      {notice && (
+        <div className={styles.notice} role="status">
+          <span>{notice.message}</span>
+          {notice.undo && (
+            <button
+              onClick={() => {
+                void notice.undo?.();
+                setNotice(null);
+              }}
+            >
+              Undo
+            </button>
+          )}
+          <button
+            className={styles.iconButton}
+            onClick={() => setNotice(null)}
+            aria-label="Dismiss"
+          >
+            ×
+          </button>
+        </div>
+      )}
       {dialog}
     </div>
   );
