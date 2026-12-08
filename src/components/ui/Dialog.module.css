@@ -1,0 +1,101 @@
+.dialog {
+  margin: auto;
+  width: min(420px, calc(100vw - 32px));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  animation: dialog-in var(--medium) var(--ease-out);
+}
+
+.dialog::backdrop {
+  background: rgba(10, 10, 15, 0.4);
+  backdrop-filter: blur(2px);
+  animation: sb-fade-in var(--medium) ease;
+}
+
+.closing {
+  animation: dialog-out var(--fast) ease-in forwards;
+}
+
+.closing::backdrop {
+  animation: backdrop-out var(--fast) ease-in forwards;
+}
+
+.body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.title {
+  font-size: 17px;
+}
+
+.message {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.input {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 15px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.primary,
+.danger {
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.primary {
+  background: var(--accent);
+}
+
+.danger {
+  background: #e03131;
+  color: #fff;
+}
+
+.primary:hover:not(:disabled),
+.danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.danger:hover:not(:disabled) {
+  background: #e03131;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}

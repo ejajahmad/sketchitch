@@ -1,0 +1,221 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  transition: opacity var(--fast) ease;
+  font-size: 20px;
+  font-weight: 700;
+  margin-right: auto;
+  color: var(--accent);
+}
+
+.search {
+  width: 260px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+}
+
+.sidebar {
+  width: 230px;
+  padding: 16px 12px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebarHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 18px 8px 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.folderRow {
+  display: flex;
+  align-items: center;
+}
+
+.folderRow .folderButton {
+  flex: 1;
+  min-width: 0;
+}
+
+.folderButton {
+  flex: 0 0 auto;
+  transition:
+    background-color var(--fast) ease,
+    color var(--fast) ease,
+    padding-left var(--medium) var(--ease-out);
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 7px 8px;
+  border-radius: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderButton:hover {
+  background: var(--hover);
+  padding-left: 12px;
+}
+
+.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.iconButton {
+  border: none;
+  background: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--muted);
+}
+
+.iconButton:hover {
+  color: var(--foreground);
+  background: var(--hover);
+}
+
+.main {
+  flex: 1;
+  padding: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  animation: fade-up var(--slow) var(--ease-out) both;
+  animation-delay: calc(var(--stagger, 0) * 40ms);
+  transition:
+    transform var(--medium) var(--ease-out),
+    box-shadow var(--medium) var(--ease-out),
+    border-color var(--medium) ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.preview {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.preview {
+  overflow: hidden;
+}
+
+.preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform var(--slow) var(--ease-out);
+}
+
+.card:hover .preview img {
+  transform: scale(1.04);
+}
+
+.emptyPreview {
+  color: #999;
+  font-size: 13px;
+}
+
+.cardBody {
+  padding: 10px 12px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cardTitle {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px 12px;
+}
+
+.cardActions button,
+.cardActions select {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.primary:hover {
+  filter: brightness(1.08);
+}
+
+.danger {
+  color: #c92a2a;
+}
+
+.emptyState {
+  animation: fade-up var(--slow) var(--ease-out) both;
+  color: var(--muted);
+  padding: 48px 0;
+  text-align: center;
+}
+
+.footnote {
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 12px;
+}

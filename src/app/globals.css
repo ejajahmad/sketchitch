@@ -1,0 +1,225 @@
+:root {
+  --background: #fbf9f6;
+  --surface: #ffffff;
+  --foreground: #1e1e1e;
+  --muted: #6b6b76;
+  --border: #e3e3e8;
+  --hover: #f0f0f4;
+  --accent: #d9480f;
+  --accent-soft: #fff0e6;
+  --on-accent: #ffffff;
+  --shadow: 0 10px 30px rgba(20, 20, 30, 0.08);
+
+  /* Shared motion: one easing and three speeds keep every animation consistent. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fast: 150ms;
+  --medium: 250ms;
+  --slow: 450ms;
+}
+
+/* data-theme is set before first paint by the boot script (see lib/theme.ts). */
+:root[data-theme="dark"] {
+  --background: #121212;
+  --surface: #1c1c1f;
+  --foreground: #e8e8ea;
+  --muted: #9a9aa3;
+  --border: #2e2e33;
+  --hover: #26262b;
+  --accent: #ff8a4c;
+  --accent-soft: #3a2418;
+  --on-accent: #1b1b1b;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 12px;
+  transition:
+    background-color var(--fast) ease,
+    border-color var(--fast) ease,
+    color var(--fast) ease,
+    box-shadow var(--fast) ease,
+    transform var(--fast) var(--ease-out);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* Uses "translate" rather than "transform", so elements can still lift on
+   hover after the animation finishes (the two properties combine). */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes sb-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* ---------- Page navigation (React <ViewTransition>, see PageTransition.tsx) ---------- */
+
+::view-transition {
+  /* Clicks during a transition go to the live page instead of being lost. */
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: var(--fast) ease-in both page-out;
+}
+
+::view-transition-new(.page) {
+  animation: var(--medium) var(--ease-out) 60ms both page-in;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- Theme switch: a circle grows from the toggle (lib/themeTransition.ts) ---------- */
+
+html.theme-switching::view-transition-old(root) {
+  animation: none;
+}
+
+html.theme-switching::view-transition-new(root) {
+  animation: 550ms var(--ease-out) theme-reveal;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+}
+
+/* ---------- Editor menus and panels (classes come from the Excalidraw package) ---------- */
+
+.excalidraw .dropdown-menu {
+  transform-origin: top left;
+  animation: pop-in var(--medium) var(--ease-out);
+}
+
+.excalidraw .popover,
+.excalidraw .Toast {
+  animation: pop-in var(--medium) var(--ease-out);
+}
+
+.excalidraw .sidebar {
+  animation: slide-in-right var(--slow) var(--ease-out);
+}
+
+.excalidraw .dropdown-menu-item {
+  transition: background-color var(--fast) ease;
+}
+
+/* ---------- Reduced motion: keep the app usable without movement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

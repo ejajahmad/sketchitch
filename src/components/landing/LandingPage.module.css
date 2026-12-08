@@ -1,0 +1,392 @@
+.page {
+  --sketch-yellow: #fff3bf;
+  --sketch-blue: #d0ebff;
+  --sketch-green: #d3f9d8;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+:global(:root[data-theme="dark"]) .page {
+  --sketch-yellow: #4a3f12;
+  --sketch-blue: #133a57;
+  --sketch-green: #163f22;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--muted);
+}
+
+.navLinks a {
+  transition: color var(--fast) ease;
+}
+
+.navLinks a:hover {
+  color: var(--foreground);
+}
+
+.navCta {
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 14px;
+  transition:
+    border-color var(--fast) ease,
+    background-color var(--fast) ease;
+}
+
+.navCta:hover {
+  border-color: var(--accent);
+}
+
+.hero {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+/* Hero content rises in one piece after another on first load. */
+.heroText > * {
+  animation: fade-up 0.7s var(--ease-out) both;
+}
+
+.heroText > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.heroText > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.heroText > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.heroText h1 {
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 36em;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.primaryCta,
+.secondaryCta {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 13px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  transition:
+    transform var(--medium) var(--ease-out),
+    box-shadow var(--medium) var(--ease-out),
+    background-color var(--fast) ease,
+    filter var(--fast) ease;
+}
+
+.primaryCta:hover,
+.secondaryCta:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.primaryCta:active,
+.secondaryCta:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.primaryCta {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.primaryCta:hover {
+  filter: brightness(1.08);
+}
+
+.secondaryCta {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.secondaryCta:hover {
+  background: var(--hover);
+}
+
+.smallPrint {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.heroArt {
+  animation: hero-art-in 0.9s var(--ease-out) 0.15s both;
+  color: var(--foreground);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.06);
+}
+
+.heroArt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The sketch draws itself: each stroke traces in, then the fills appear. */
+.heroArt svg path:not([stroke-dasharray]) {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: draw-stroke 1.6s var(--ease-out) 0.4s forwards;
+}
+
+.heroArt svg :global(.sketchLabel) {
+  animation: sb-fade-in 0.6s ease 1.2s both;
+}
+
+@keyframes draw-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hero-art-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(1.5deg) scale(0.98);
+  }
+}
+
+.heroArt :global(.sketchLabel) {
+  fill: currentColor;
+  stroke: none;
+  font-size: 20px;
+  font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", system-ui, sans-serif;
+}
+
+.section {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 56px 24px;
+}
+
+.section h2,
+.privacy h2,
+.openSource h2,
+.finalCta h2 {
+  font-size: 30px;
+  letter-spacing: -0.01em;
+}
+
+.featureGrid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.feature {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  transition:
+    transform var(--medium) var(--ease-out),
+    box-shadow var(--medium) var(--ease-out),
+    border-color var(--medium) ease;
+}
+
+.feature:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+/* Cards and steps rise into place as they scroll into view, one after another.
+   Browsers without scroll-driven animations just show them. */
+@supports (animation-timeline: view()) {
+  .feature,
+  .step,
+  .privacy,
+  .openSource,
+  .finalCta {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry calc(60% + var(--stagger, 0) * 8%);
+  }
+}
+
+.feature h3,
+.step h3 {
+  font-size: 17px;
+}
+
+.feature p,
+.step p {
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.steps {
+  list-style: none;
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.privacy {
+  max-width: 1072px;
+  width: calc(100% - 48px);
+  margin: 24px auto;
+  padding: 36px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+}
+
+.privacy p {
+  margin-top: 12px;
+  max-width: 46em;
+  line-height: 1.6;
+}
+
+.openSource {
+  max-width: 1072px;
+  width: calc(100% - 48px);
+  margin: 24px auto;
+  padding: 36px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.openSource p {
+  margin-top: 12px;
+  max-width: 40em;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.githubCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 13px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--foreground);
+  color: var(--background);
+  transition:
+    transform var(--medium) var(--ease-out),
+    box-shadow var(--medium) var(--ease-out);
+}
+
+.githubCta:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.githubCtaIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.finalCta {
+  text-align: center;
+  padding: 72px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding: 24px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.footer a {
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 24px;
+  }
+
+  .featureGrid,
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .navLinks a:not(.navCta) {
+    display: none;
+  }
+}
