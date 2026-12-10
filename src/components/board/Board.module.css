@@ -8,82 +8,126 @@
 
 .topBar {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 
 .nameInput {
   /* Shrinks on narrower windows so the editor's top bar never overflows. */
-  width: clamp(100px, 12vw, 200px);
+  width: clamp(80px, 8vw, 200px);
   min-width: 0;
   height: 36px;
   font-size: 14px;
-  border-radius: 8px;
+  border-radius: 999px;
+  padding: 0 14px;
   /* Follow the editor's own theme, not the dashboard's. */
   background: var(--island-bg-color);
   color: var(--text-primary-color);
-  border: 1px solid var(--default-border-color);
+  border: none;
+  box-shadow: var(--shadow-island);
+}
+
+.toolButton {
+  height: 36px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+  background: var(--island-bg-color);
+  color: var(--text-primary-color);
+  border: none;
+  box-shadow: var(--shadow-island);
+}
+
+.toolButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Icons only on narrower windows, so the editor's top bar never overflows. */
+@media (max-width: 1180px) {
+  .toolLabel {
+    display: none;
+  }
+
+  .toolButton {
+    padding: 0 10px;
+  }
+}
+
+.toolButton:hover {
+  background: var(--button-hover-bg, var(--default-bg-color));
 }
 
 .presentButton {
   height: 36px;
-  border-radius: 8px;
-  background: #d9480f;
-  border-color: #d9480f;
+  border-radius: 999px;
+  padding: 0 18px;
+  font-weight: 600;
+  background: #5a72ef;
+  border-color: #5a72ef;
   color: #fff;
+  box-shadow: 3px 4px 0 #3c51c4;
 }
 
-.presentButton:hover {
-  background: #c03d0b;
-  box-shadow: 0 4px 14px rgba(217, 72, 15, 0.35);
-}
-
-.presenter {
-  animation: sb-fade-in var(--slow) var(--ease-out);
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
+.presentButton {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
 }
 
-.slide {
-  animation: slide-enter var(--slow) var(--ease-out);
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
+@media (max-width: 1180px) {
+  .presentLabel {
+    display: none;
+  }
 
-.presenterControls {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(30, 30, 30, 0.75);
-  color: #fff;
-  opacity: 0.35;
-  transition: opacity 0.2s;
-}
-
-.presenterControls:hover {
-  opacity: 1;
-}
-
-@keyframes slide-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.985);
+  .presentButton {
+    padding: 0 12px;
   }
 }
 
-.presenterControls button {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #fff;
+.presentButton:hover {
+  background: #4a61dc;
+  box-shadow: 0 4px 14px rgba(90, 114, 239, 0.4);
+}
+
+/* ---------- Mode hint (mind map) ---------- */
+
+.modeHint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  bottom: 72px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: var(--island-bg-color);
+  color: var(--text-primary-color);
+  border: 1px solid var(--default-border-color);
+  box-shadow: var(--shadow-island);
+  animation: fade-up var(--medium) var(--ease-out) both;
+}
+
+.modeHint kbd {
+  font: inherit;
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--default-border-color);
+  background: var(--default-bg-color);
+}
+
+.modeHint button {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: var(--island-bg-color);
+  color: var(--text-primary-color);
+  border: 1px solid var(--default-border-color);
 }

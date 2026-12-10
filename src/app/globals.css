@@ -1,14 +1,26 @@
 :root {
-  --background: #fbf9f6;
+  /* Periwinkle sky: white clouds, navy ink, soft blue accents. */
+  --sky: #9db2ff;
+  --sky-deep: #7f97f7;
+  --on-sky: #ffffff;
+  --on-sky-muted: rgba(255, 255, 255, 0.82);
+  --cloud: #ffffff;
+  --cloud-edge: #7189f0;
+  /* Buttons and fields that sit straight on the sky. */
+  --glass: rgba(255, 255, 255, 0.22);
+  --glass-hover: rgba(255, 255, 255, 0.34);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --background: #eef2ff;
   --surface: #ffffff;
-  --foreground: #1e1e1e;
-  --muted: #6b6b76;
-  --border: #e3e3e8;
-  --hover: #f0f0f4;
-  --accent: #d9480f;
-  --accent-soft: #fff0e6;
+  --foreground: #1d2552;
+  --muted: #5d6694;
+  --border: #d8defb;
+  --hover: #eef1ff;
+  --accent: #5a72ef;
+  --accent-soft: #e2e8ff;
   --on-accent: #ffffff;
-  --shadow: 0 10px 30px rgba(20, 20, 30, 0.08);
+  --shadow: 0 12px 32px rgba(66, 84, 180, 0.18);
+  --radius: 22px;
 
   /* Shared motion: one easing and three speeds keep every animation consistent. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -18,18 +30,28 @@
   --slow: 450ms;
 }
 
-/* data-theme is set before first paint by the boot script (see lib/theme.ts). */
+/* data-theme is set before first paint by the boot script (see lib/theme.ts).
+   Dark mode is the same sky at night. */
 :root[data-theme="dark"] {
-  --background: #121212;
-  --surface: #1c1c1f;
-  --foreground: #e8e8ea;
-  --muted: #9a9aa3;
-  --border: #2e2e33;
-  --hover: #26262b;
-  --accent: #ff8a4c;
-  --accent-soft: #3a2418;
-  --on-accent: #1b1b1b;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --sky: #2a3373;
+  --sky-deep: #222a63;
+  --on-sky: #eef1ff;
+  --on-sky-muted: rgba(238, 241, 255, 0.75);
+  --cloud: #3b4590;
+  --cloud-edge: #1c2358;
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-hover: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --background: #12163a;
+  --surface: #1b2150;
+  --foreground: #e9ecff;
+  --muted: #a3abd8;
+  --border: #2d3670;
+  --hover: #252c63;
+  --accent: #a4b4ff;
+  --accent-soft: #283271;
+  --on-accent: #12163a;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -47,10 +69,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Every page sits on the flat sky, with a faint paper grain like a printed
+   illustration. Cards and panels on top use --surface. */
 body {
   color: var(--foreground);
-  background: var(--background);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--sky);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
@@ -67,8 +93,8 @@ select {
   color: inherit;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 7px 12px;
+  border-radius: 999px;
+  padding: 7px 14px;
   transition:
     background-color var(--fast) ease,
     border-color var(--fast) ease,
@@ -92,6 +118,18 @@ button:active:not(:disabled) {
 button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+input,
+select,
+textarea {
+  border-radius: 12px;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
 }
 
 input:focus-visible,
@@ -185,6 +223,35 @@ html.theme-switching::view-transition-new(root) {
 }
 
 /* ---------- Editor menus and panels (classes come from the Excalidraw package) ---------- */
+
+/* The editor's own highlight colour, matched to the sky palette. */
+.excalidraw {
+  --color-primary: #5a72ef;
+  --color-primary-darker: #4a61dc;
+  --color-primary-darkest: #3c51c4;
+  --color-primary-light: #e2e8ff;
+  /* Toolbars get the clouds' rounder corners and soft blue rim. */
+  --border-radius-lg: 14px;
+  --shadow-island: 0 0 0 1px #dbe2ff, 3px 4px 0 #c3cfff;
+}
+
+/* Our top-bar buttons need the room on narrower windows; the Library button
+   keeps its icon. !important because the editor's stylesheet loads after
+   ours with an equally specific rule. */
+@media (max-width: 1180px) {
+  .excalidraw .default-sidebar-trigger .sidebar-trigger__label {
+    display: none !important;
+  }
+}
+
+.excalidraw.theme--dark {
+  --color-primary: #a4b4ff;
+  --color-primary-darker: #b6c3ff;
+  --color-primary-darkest: #c8d2ff;
+  --color-primary-light: #2d3670;
+  --island-bg-color: #1b2150;
+  --shadow-island: 0 0 0 1px #2d3670, 3px 4px 0 #0c0f2c;
+}
 
 .excalidraw .dropdown-menu {
   transform-origin: top left;

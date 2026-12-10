@@ -3,12 +3,35 @@ import type {
   ExcalidrawFrameElement,
 } from "@excalidraw/excalidraw/element/types";
 
-/** Frames become slides, in the order they were created. */
+/**
+ * Frames become slides. Their order is set in the slides panel (kept in each
+ * frame's customData). Frames without a saved position (never reordered, or
+ * added since) come after the rest, in the order they were made.
+ */
 export function getSlides(elements: readonly ExcalidrawElement[]): ExcalidrawFrameElement[] {
-  return elements.filter(
-    (element): element is ExcalidrawFrameElement =>
-      element.type === "frame" && !element.isDeleted,
+  const frames = elements.filter(
+    (element): element is ExcalidrawFrameElement => element.type === "frame" && !element.isDeleted,
   );
+  const position = new Map(frames.map((frame, index) => [frame.id, index]));
+  const orderOf = (frame: ExcalidrawFrameElement) => {
+    const order = frame.customData?.slideOrder;
+    return typeof order === "number" ? order : Infinity;
+  };
+  return [...frames].sort((a, b) => orderOf(a) - orderOf(b) || position.get(a.id)! - position.get(b.id)!);
+}
+
+/** Moves one slide to a new position; returns slide ids in the new order. */
+export function moveSlide(ids: readonly string[], from: number, to: number): string[] {
+  if (from === to || from < 0 || from >= ids.length) return [...ids];
+  const next = [...ids];
+  const [moved] = next.splice(from, 1);
+  next.splice(clampSlideIndex(to, ids.length), 0, moved);
+  return next;
+}
+
+export function getSlideNotes(frame: ExcalidrawFrameElement): string {
+  const notes = frame.customData?.notes;
+  return typeof notes === "string" ? notes : "";
 }
 
 export function getSlideTitle(frame: ExcalidrawFrameElement, index: number): string {

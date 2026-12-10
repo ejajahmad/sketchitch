@@ -1,16 +1,17 @@
 .dialog {
   margin: auto;
   width: min(420px, calc(100vw - 32px));
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 5px 6px 0 var(--cloud-edge), 0 24px 60px rgba(29, 37, 82, 0.3);
   background: var(--surface);
   color: var(--foreground);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
   animation: dialog-in var(--medium) var(--ease-out);
 }
 
 .dialog::backdrop {
-  background: rgba(10, 10, 15, 0.4);
+  /* A dimmed sky rather than grey. */
+  background: rgba(29, 37, 82, 0.45);
   backdrop-filter: blur(2px);
   animation: sb-fade-in var(--medium) ease;
 }

@@ -1,0 +1,72 @@
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvas {
+  flex: 1;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--sky);
+  color: var(--on-sky);
+}
+
+.header button {
+  background: var(--glass);
+  border-color: var(--glass-border);
+  color: var(--on-sky);
+}
+
+.logo {
+  font-weight: 700;
+  color: var(--on-sky);
+}
+
+.title {
+  font-weight: 600;
+  margin-left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  font-size: 12px;
+  color: var(--on-sky-muted);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-right: auto;
+}
+
+.header .primary {
+  background: var(--surface);
+  border-color: var(--surface);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.embedLink {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 10;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #9db2ff;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 2px 3px 0 #7189f0;
+}
+
+.message {
+  padding: 32px;
+}

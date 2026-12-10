@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { backupFileName, createBackup, restoreBackup } from "@/lib/backup";
 import { formatUpdatedAt } from "@/lib/dashboard";
+import { downloadBlob } from "@/lib/download";
 import {
   connectFolder,
   disconnectFolder,
@@ -40,7 +41,7 @@ function BackupControls({ onRestored, onError }: Props) {
   const handleDownload = async () => {
     setBusy(true);
     try {
-      downloadBytes(await createBackup(), backupFileName());
+      downloadBlob(new Blob([(await createBackup()) as BlobPart], { type: "application/zip" }), backupFileName());
     } finally {
       setBusy(false);
     }
@@ -136,14 +137,4 @@ function describeRestore({ created, updated, skipped }: ImportSummary): string {
   if (updated) parts.push(`${updated} updated`);
   if (skipped) parts.push(`${skipped} already up to date`);
   return parts.length ? `Backup restored: ${parts.join(", ")}.` : "The backup had no drawings.";
-}
-
-function downloadBytes(bytes: Uint8Array, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/zip" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  // Give the browser a moment to start the download before freeing the data.
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

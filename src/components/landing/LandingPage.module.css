@@ -1,6 +1,6 @@
 .page {
   --sketch-yellow: #fff3bf;
-  --sketch-blue: #d0ebff;
+  --sketch-blue: #dbe4ff;
   --sketch-green: #d3f9d8;
   min-height: 100vh;
   display: flex;
@@ -9,31 +9,131 @@
 
 :global(:root[data-theme="dark"]) .page {
   --sketch-yellow: #4a3f12;
-  --sketch-blue: #133a57;
+  --sketch-blue: #2b3576;
   --sketch-green: #163f22;
 }
 
+/* ---------- Sky hero ---------- */
+
+/* The whole page is sky (see globals.css); the hero just adds clouds and planes. */
+.page {
+  color: var(--on-sky);
+}
+
+.sky {
+  position: relative;
+  overflow: hidden;
+  color: var(--on-sky);
+  padding-bottom: 150px;
+}
+
+.cloud,
+.plane {
+  position: absolute;
+  pointer-events: none;
+}
+
+.cloud {
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.cloudLeft {
+  width: clamp(260px, 34vw, 500px);
+  left: -9%;
+  top: 18%;
+}
+
+.cloudRight {
+  width: clamp(260px, 36vw, 520px);
+  right: -11%;
+  top: 22%;
+  transform: scaleX(-1);
+  animation-duration: 32s;
+  animation-direction: alternate-reverse;
+}
+
+.cloudSmall {
+  width: clamp(120px, 13vw, 190px);
+  right: 8%;
+  top: 64%;
+  animation-duration: 20s;
+}
+
+.cloudTop {
+  width: clamp(90px, 9vw, 140px);
+  left: 30%;
+  top: 9%;
+  animation-duration: 34s;
+}
+
+@keyframes drift {
+  from {
+    translate: -16px 0;
+  }
+  to {
+    translate: 22px -6px;
+  }
+}
+
+.plane {
+  width: 54px;
+  animation: glide 9s ease-in-out infinite;
+}
+
+.planeOne {
+  left: 9%;
+  top: 48%;
+}
+
+.planeTwo {
+  left: 15%;
+  top: 56%;
+  width: 40px;
+  animation-delay: -3s;
+}
+
+@keyframes glide {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate(14px, -12px) rotate(2deg);
+  }
+}
+
 .nav {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 1120px;
+  max-width: 1160px;
   width: 100%;
   margin: 0 auto;
-  padding: 20px 24px;
+  padding: 22px 24px;
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 20px;
   font-weight: 700;
-  color: var(--accent);
+  letter-spacing: -0.02em;
+  color: var(--on-sky);
+}
+
+.logoMark {
+  width: 36px;
+  height: 18px;
 }
 
 .navLinks {
   display: flex;
   align-items: center;
   gap: 24px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--on-sky) 85%, transparent);
+  font-weight: 500;
 }
 
 .navLinks a {
@@ -41,89 +141,105 @@
 }
 
 .navLinks a:hover {
-  color: var(--foreground);
+  color: var(--on-sky);
+}
+
+/* Buttons that sit on the sky: translucent white pills. */
+.navLinks button {
+  background: var(--glass);
+  border-color: var(--glass-border);
+  color: var(--on-sky);
+}
+
+.navLinks button:hover {
+  background: var(--glass-hover);
 }
 
 .navCta {
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px 14px;
+  background: #fff;
+  color: #1d2552 !important;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 600;
   transition:
-    border-color var(--fast) ease,
-    background-color var(--fast) ease;
+    transform var(--medium) var(--ease-out),
+    box-shadow var(--medium) var(--ease-out);
 }
 
 .navCta:hover {
-  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(30, 40, 110, 0.2);
 }
 
 .hero {
-  max-width: 1120px;
+  position: relative;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 48px 24px 72px;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 48px;
+  padding: 56px 24px 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
   align-items: center;
 }
 
 /* Hero content rises in one piece after another on first load. */
-.heroText > * {
+.hero > * {
   animation: fade-up 0.7s var(--ease-out) both;
 }
 
-.heroText > :nth-child(2) {
+.hero > :nth-child(2) {
   animation-delay: 0.08s;
 }
 
-.heroText > :nth-child(3) {
+.hero > :nth-child(3) {
   animation-delay: 0.16s;
 }
 
-.heroText > :nth-child(4) {
+.hero > :nth-child(4) {
   animation-delay: 0.24s;
 }
 
-.heroText h1 {
-  font-size: clamp(34px, 5vw, 54px);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+.hero h1 {
+  font-size: clamp(36px, 5.4vw, 62px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  text-wrap: balance;
 }
 
 .lead {
   margin-top: 20px;
   font-size: 18px;
   line-height: 1.55;
-  color: var(--muted);
-  max-width: 36em;
+  max-width: 34em;
+  color: color-mix(in srgb, var(--on-sky) 88%, transparent);
 }
 
 .ctaRow {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 30px;
 }
 
 .primaryCta,
 .secondaryCta {
   display: inline-block;
-  border-radius: 10px;
-  padding: 13px 22px;
+  border-radius: 999px;
+  padding: 13px 26px;
   font-size: 16px;
   font-weight: 600;
   transition:
     transform var(--medium) var(--ease-out),
     box-shadow var(--medium) var(--ease-out),
-    background-color var(--fast) ease,
-    filter var(--fast) ease;
+    background-color var(--fast) ease;
 }
 
 .primaryCta:hover,
 .secondaryCta:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow);
+  box-shadow: 0 10px 24px rgba(30, 40, 110, 0.22);
 }
 
 .primaryCta:active,
@@ -131,38 +247,42 @@
   transform: translateY(0) scale(0.98);
 }
 
+/* Like the reference: the main button is a white pill on the sky. */
 .primaryCta {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.primaryCta:hover {
-  filter: brightness(1.08);
+  background: var(--surface);
+  color: var(--foreground);
 }
 
 .secondaryCta {
-  border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--on-sky);
 }
 
 .secondaryCta:hover {
-  background: var(--hover);
+  background: var(--glass-hover);
 }
 
 .smallPrint {
   margin-top: 16px;
   font-size: 13px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--on-sky) 78%, transparent);
 }
 
+/* The sketch sits on a white card that rises out of the clouds, like a device in the sky. */
 .heroArt {
-  animation: hero-art-in 0.9s var(--ease-out) 0.15s both;
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  margin-top: 48px;
+  margin-bottom: -60px;
+  animation: hero-art-in 0.9s var(--ease-out) 0.2s both !important;
   color: var(--foreground);
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 16px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.06);
+  border: 3px solid var(--cloud-edge);
+  border-radius: 34px;
+  padding: 22px;
+  box-shadow: 0 30px 60px rgba(40, 55, 150, 0.25);
 }
 
 .heroArt svg {
@@ -175,11 +295,11 @@
 .heroArt svg path:not([stroke-dasharray]) {
   stroke-dasharray: 1200;
   stroke-dashoffset: 1200;
-  animation: draw-stroke 1.6s var(--ease-out) 0.4s forwards;
+  animation: draw-stroke 1.6s var(--ease-out) 0.5s forwards;
 }
 
 .heroArt svg :global(.sketchLabel) {
-  animation: sb-fade-in 0.6s ease 1.2s both;
+  animation: sb-fade-in 0.6s ease 1.3s both;
 }
 
 @keyframes draw-stroke {
@@ -191,7 +311,7 @@
 @keyframes hero-art-in {
   from {
     opacity: 0;
-    transform: translateY(16px) rotate(1.5deg) scale(0.98);
+    transform: translateY(40px) scale(0.97);
   }
 }
 
@@ -200,6 +320,16 @@
   stroke: none;
   font-size: 20px;
   font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", system-ui, sans-serif;
+}
+
+.cloudBand {
+  position: absolute;
+  /* In front of the sketch card, so the card rises out of the clouds. */
+  z-index: 2;
+  left: -2%;
+  bottom: 0;
+  width: 104%;
+  height: 230px;
 }
 
 .section {
@@ -213,8 +343,24 @@
 .privacy h2,
 .openSource h2,
 .finalCta h2 {
-  font-size: 30px;
-  letter-spacing: -0.01em;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.section h2,
+.finalCta h2 {
+  text-align: center;
+}
+
+/* Cards on the sky are white, with navy text and the same blue rim as the clouds. */
+.feature,
+.step,
+.openSource {
+  color: var(--foreground);
+  background: var(--surface);
+  border: none;
+  box-shadow: 4px 5px 0 var(--cloud-edge);
 }
 
 .featureGrid {
@@ -224,21 +370,20 @@
   gap: 20px;
 }
 
-.feature {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 22px;
+.feature,
+.step {
+  border-radius: var(--radius);
+  padding: 24px;
   transition:
     transform var(--medium) var(--ease-out),
     box-shadow var(--medium) var(--ease-out),
     border-color var(--medium) ease;
 }
 
-.feature:hover {
+.feature:hover,
+.step:hover {
   transform: translateY(-4px);
-  box-shadow: var(--shadow);
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: 6px 9px 0 var(--cloud-edge);
 }
 
 /* Cards and steps rise into place as they scroll into view, one after another.
@@ -293,8 +438,10 @@
   width: calc(100% - 48px);
   margin: 24px auto;
   padding: 36px;
-  border-radius: 18px;
-  background: var(--accent-soft);
+  border-radius: 34px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--on-sky);
 }
 
 .privacy p {
@@ -308,9 +455,7 @@
   width: calc(100% - 48px);
   margin: 24px auto;
   padding: 36px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
+  border-radius: 34px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -329,7 +474,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  border-radius: 10px;
+  border-radius: 999px;
   padding: 13px 22px;
   font-size: 16px;
   font-weight: 600;
@@ -361,13 +506,13 @@
 
 .footer {
   margin-top: auto;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--glass-border);
   padding: 24px;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  color: var(--muted);
+  color: var(--on-sky-muted);
   font-size: 13px;
 }
 
@@ -377,8 +522,12 @@
 
 @media (max-width: 860px) {
   .hero {
-    grid-template-columns: 1fr;
     padding-top: 24px;
+  }
+
+  .cloudSmall,
+  .plane {
+    display: none;
   }
 
   .featureGrid,

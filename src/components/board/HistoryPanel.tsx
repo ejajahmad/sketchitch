@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { formatUpdatedAt } from "@/lib/dashboard";
 import { listSnapshots, SNAPSHOT_INTERVAL_MS } from "@/lib/history";
 import type { Snapshot } from "@/lib/types";
-import styles from "./HistoryPanel.module.css";
+import styles from "./SidePanel.module.css";
 
 type Props = {
   sceneId: string;

@@ -35,6 +35,13 @@ drawings never leave your device.
 - Frames, web embeds, laser pointer and eraser
 - **Mermaid import**: paste Mermaid code and get an editable diagram
 - Command palette, search on the canvas and keyboard shortcuts
+- **Templates**: flowchart, mind map, kanban, user journey, retro board, SWOT,
+  wireframe kit and architecture diagram (from the drawings page or the editor menu)
+- **Mind maps**: select an idea and press **Tab** for a child or **Enter** for a
+  sibling; the map lays itself out. Turn on *Mind-map mode* in the menu to start
+  one from any shape or an empty canvas
+- **Tidy up**: one button arranges a messy diagram (or just the selection) into
+  neat layers, keeping groups together and redrawing the arrows
 
 ### Your drawings
 - **Autosave** to the browser (IndexedDB) shortly after every change
@@ -53,12 +60,25 @@ drawings never leave your device.
   Drive to carry drawings between computers
 
 ### Presenting
-- Every **frame becomes a slide**
-- **Present** full screen with keyboard controls (arrows, space, Home/End, Esc)
-- Export slides to **PDF** or **PowerPoint (.pptx)**
+- Every **frame becomes a slide**; reorder them by dragging in the **Slides** panel
+- **Speaker notes** per slide, and a **presenter view** in a second window with
+  notes, a timer and the next slide
+- **Laser pointer** (L) and **pen** (D, C to clear) while presenting
+- **Transitions**: fade, slide or zoom
+- Export slides to **PDF**, **PowerPoint (.pptx)**, **GIF** or **video** (MP4 or WebM)
+
+### Sharing without a server
+- **Links that contain the drawing**: it's compressed into the part of the URL
+  after `#`, which browsers never send anywhere. Anyone with the link gets a
+  read-only copy and can save their own
+- **Embed code** (an `<iframe>`) for blogs and docs
+- **Single-file viewer**: one `.html` file with pan and zoom that opens in any
+  browser, offline
+- **Installable app**: install it from Chrome/Edge or add it to your home screen,
+  and it opens offline
 
 ### Experience
-- Light and dark mode for the whole app, with an animated switch
+- A periwinkle-sky look with white clouds, plus a night-sky dark mode, with an animated switch
 - Smooth page transitions, menus, dialogs and hover effects
 - Respects "reduce motion" in your system settings
 - Works **offline** once loaded: fonts are served by the app, not a CDN
@@ -213,7 +233,6 @@ Ideas for future versions (these need a server, so they aren't in yet):
 - [ ] Optional cloud sync and accounts
 - [ ] Comments
 - [ ] AI features (text to diagram, wireframe to code)
-- [ ] Installable app (PWA)
 
 Suggestions are welcome in the [issues](https://github.com/ejajahmad/sketchitch/issues).
 

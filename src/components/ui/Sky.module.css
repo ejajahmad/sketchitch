@@ -1,0 +1,72 @@
+/* Fixed behind the page, so clouds stay put while content scrolls over them. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  animation: drift 30s ease-in-out infinite alternate;
+}
+
+.bottomLeft {
+  width: clamp(260px, 32vw, 480px);
+  left: -8%;
+  bottom: -4%;
+}
+
+.bottomRight {
+  width: clamp(280px, 34vw, 520px);
+  right: -10%;
+  bottom: 18%;
+  transform: scaleX(-1);
+  animation-duration: 36s;
+  animation-direction: alternate-reverse;
+}
+
+.topRight {
+  width: clamp(140px, 14vw, 220px);
+  right: 22%;
+  top: 9%;
+  opacity: 0.9;
+  animation-duration: 24s;
+}
+
+.plane {
+  position: absolute;
+  width: 48px;
+  left: 6%;
+  top: 42%;
+  animation: glide 9s ease-in-out infinite;
+}
+
+@keyframes drift {
+  from {
+    translate: -18px 0;
+  }
+  to {
+    translate: 24px -8px;
+  }
+}
+
+@keyframes glide {
+  0%,
+  100% {
+    rotate: -6deg;
+    translate: 0 0;
+  }
+  50% {
+    rotate: 2deg;
+    translate: 14px -12px;
+  }
+}
+
+@media (max-width: 860px) {
+  .topRight,
+  .plane {
+    display: none;
+  }
+}

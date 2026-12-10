@@ -9,19 +9,29 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { saveLibrary } from "@/lib/library";
-import { renderSlide, type RenderedImage } from "@/lib/rendering";
+import { renderSlide } from "@/lib/rendering";
+import { loadTransition, type PresentedSlide } from "@/lib/presentation";
+import { downloadBlob } from "@/lib/download";
 import { REPO_URL } from "@/lib/config";
 import { routes } from "@/lib/routes";
 import { createScene, renameScene } from "@/lib/scenes";
 import { exportSlidesToPdf, exportSlidesToPptx } from "@/lib/slideExport";
-import { getSlides } from "@/lib/slides";
+import { getSlideNotes, getSlides, getSlideTitle } from "@/lib/slides";
 import { Loading } from "@/components/ui/Loading";
 import { getTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 import type { Snapshot } from "@/lib/types";
 import styles from "./Board.module.css";
 import { loadBoard, type LoadedBoard } from "./loadBoard";
 import { HistoryPanel } from "./HistoryPanel";
-import { Presenter } from "./Presenter";
+import { insertElements, tidyUp } from "./canvasActions";
+import { MindMapHint } from "./MindMapHint";
+import { useMindMapKeys } from "./useMindMapKeys";
+import { TemplatePicker } from "@/components/templates/TemplatePicker";
+import { templateElements } from "@/lib/templates/convert";
+import type { Template } from "@/lib/templates";
+import { Presenter } from "@/components/present/Presenter";
+import { SlidesPanel } from "./SlidesPanel";
+import { ShareDialog } from "@/components/share/ShareDialog";
 import { restoreVersion } from "./restoreVersion";
 import { TopBar } from "./TopBar";
 import { useAutosave } from "./useAutosave";
@@ -52,7 +62,7 @@ export function Board({ sceneId }: { sceneId: string }) {
   return <Editor board={state.board} />;
 }
 
-type Presentation = { slides: RenderedImage[]; background: string };
+type Presentation = { slides: PresentedSlide[]; background: string; startIndex: number };
 
 function Editor({ board }: { board: LoadedBoard }) {
   const router = useRouter();
@@ -60,11 +70,25 @@ function Editor({ board }: { board: LoadedBoard }) {
   const [name, setName] = useState(board.name);
   const [presentation, setPresentation] = useState<Presentation | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [slidesOpen, setSlidesOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [mindMapMode, setMindMapMode] = useState(false);
   // The editor only follows the app-wide theme (switched by the toggle in the
   // top bar). It never writes it back: while switching, the editor briefly
   // reports its old theme, and syncing that back would flip the theme forever.
   const theme = useSyncExternalStore(subscribeToTheme, getTheme, () => "light" as Theme);
   const autosave = useAutosave(board.sceneId, getSceneVersion(board.initialData.elements ?? []));
+
+  useMindMapKeys(api, mindMapMode);
+
+  const handleTemplate = async (template: Template) => {
+    setTemplatesOpen(false);
+    if (!api) return;
+    insertElements(api, await templateElements(template));
+    api.scrollToContent(undefined, { fitToViewport: true, viewportZoomFactor: 0.9, animate: true });
+    if (template.id === "mind-map") setMindMapMode(true);
+  };
 
   const handleRename = (nextName: string) => {
     setName(nextName.trim());
@@ -94,6 +118,36 @@ function Editor({ board }: { board: LoadedBoard }) {
     });
   };
 
+  /** GIF or video of the slides, using the transition chosen while presenting. */
+  const exportMovie = async (kind: "gif" | "video") => {
+    const deck = getDeck();
+    if (!api || !deck) return;
+    const movie = await import("@/lib/slideMovie");
+    const transition = loadTransition();
+    if (kind === "video" && !movie.videoFormat()) {
+      api.setToast({ message: "This browser can't record video. Try Chrome, Edge or Safari.", closable: true });
+      return;
+    }
+    const seconds = movie.movieSeconds(deck.slides.length, transition);
+    api.setToast({
+      message: kind === "gif" ? "Making your GIF…" : `Recording your video (about ${seconds} s)…`,
+      duration: 60_000,
+    });
+    try {
+      const slides = await Promise.all(deck.slides.map((frame) => renderSlide(deck, frame)));
+      const input = { slides, background: deck.background, transition };
+      if (kind === "gif") downloadBlob(await movie.exportSlidesAsGif(input), `${deck.name}.gif`);
+      else {
+        const { blob, extension } = await movie.exportSlidesAsVideo(input);
+        downloadBlob(blob, `${deck.name}.${extension}`);
+      }
+      api.setToast({ message: "Export ready.", duration: 2500 });
+    } catch (error) {
+      console.error(error);
+      api.setToast({ message: "Export failed. Please try again.", closable: true });
+    }
+  };
+
   const handleNewDrawing = async () => {
     const scene = await createScene();
     router.push(routes.drawing(scene.id));
@@ -111,11 +165,16 @@ function Editor({ board }: { board: LoadedBoard }) {
     }
   };
 
-  const handlePresent = async () => {
+  const handlePresent = async (startIndex = 0) => {
     const deck = getDeck();
     if (!deck) return;
-    const slides = await Promise.all(deck.slides.map((frame) => renderSlide(deck, frame)));
-    setPresentation({ slides, background: deck.background });
+    const images = await Promise.all(deck.slides.map((frame) => renderSlide(deck, frame)));
+    const slides = deck.slides.map((frame, index) => ({
+      image: images[index],
+      title: getSlideTitle(frame, index),
+      notes: getSlideNotes(frame),
+    }));
+    setPresentation({ slides, background: deck.background, startIndex });
   };
 
   return (
@@ -131,7 +190,14 @@ function Editor({ board }: { board: LoadedBoard }) {
         }}
         onLibraryChange={(items) => saveLibrary(items)}
         renderTopRightUI={() => (
-          <TopBar name={name} onRename={handleRename} onPresent={() => void handlePresent()} />
+          <TopBar
+            name={name}
+            onRename={handleRename}
+            onTidy={() => api && tidyUp(api)}
+            onSlides={() => setSlidesOpen((open) => !open)}
+            onShare={() => setShareOpen(true)}
+            onPresent={() => void handlePresent()}
+          />
         )}
       >
         <MainMenu>
@@ -142,13 +208,22 @@ function Editor({ board }: { board: LoadedBoard }) {
             <MainMenu.ItemLink href={REPO_URL}>Source code on GitHub</MainMenu.ItemLink>
           </MainMenu.Group>
           <MainMenu.Separator />
+          <MainMenu.Item onSelect={() => setShareOpen(true)}>Share, embed or export as .html…</MainMenu.Item>
+          <MainMenu.Item onSelect={() => setTemplatesOpen(true)}>Add a template…</MainMenu.Item>
+          <MainMenu.Item onSelect={() => setMindMapMode((on) => !on)}>
+            {mindMapMode ? "Turn off mind-map mode" : "Mind-map mode"}
+          </MainMenu.Item>
+          <MainMenu.Item onSelect={() => api && tidyUp(api)}>Tidy up diagram</MainMenu.Item>
           <MainMenu.Item onSelect={() => setHistoryOpen(true)}>Version history</MainMenu.Item>
           <MainMenu.DefaultItems.LoadScene />
           <MainMenu.DefaultItems.SaveToActiveFile />
           <MainMenu.DefaultItems.Export />
           <MainMenu.DefaultItems.SaveAsImage />
+          <MainMenu.Item onSelect={() => setSlidesOpen(true)}>Slides and speaker notes</MainMenu.Item>
           <MainMenu.Item onSelect={() => runExport(exportSlidesToPdf)}>Export slides as PDF</MainMenu.Item>
           <MainMenu.Item onSelect={() => runExport(exportSlidesToPptx)}>Export slides as PowerPoint</MainMenu.Item>
+          <MainMenu.Item onSelect={() => void exportMovie("gif")}>Export slides as GIF</MainMenu.Item>
+          <MainMenu.Item onSelect={() => void exportMovie("video")}>Export slides as video</MainMenu.Item>
           <MainMenu.Separator />
           <MainMenu.DefaultItems.CommandPalette />
           <MainMenu.DefaultItems.SearchMenu />
@@ -158,6 +233,26 @@ function Editor({ board }: { board: LoadedBoard }) {
           <MainMenu.DefaultItems.ChangeCanvasBackground />
         </MainMenu>
       </Excalidraw>
+
+      {mindMapMode && <MindMapHint onTurnOff={() => setMindMapMode(false)} />}
+
+      {templatesOpen && (
+        <TemplatePicker
+          title="Add a template"
+          onPick={(template) => void handleTemplate(template)}
+          onClose={() => setTemplatesOpen(false)}
+        />
+      )}
+
+      {shareOpen && api && <ShareDialog api={api} name={name} onClose={() => setShareOpen(false)} />}
+
+      {slidesOpen && api && (
+        <SlidesPanel
+          api={api}
+          onPresent={(startIndex) => void handlePresent(startIndex)}
+          onClose={() => setSlidesOpen(false)}
+        />
+      )}
 
       {historyOpen && (
         <HistoryPanel
@@ -171,6 +266,7 @@ function Editor({ board }: { board: LoadedBoard }) {
         <Presenter
           slides={presentation.slides}
           background={presentation.background}
+          startIndex={presentation.startIndex}
           onExit={() => setPresentation(null)}
         />
       )}

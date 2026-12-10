@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { FolderSyncStarter } from "@/components/ui/FolderSyncStarter";
+import { ServiceWorkerRegistration } from "@/components/ui/ServiceWorkerRegistration";
 import { APP_NAME } from "@/lib/config";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -7,6 +8,13 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: APP_NAME,
   description: "A hand-drawn style whiteboard that keeps your drawings on your device.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#9db2ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#12163a" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -22,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <FolderSyncStarter />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

@@ -10,6 +10,7 @@ import { createFolder, deleteFolder, listFolders, renameFolder } from "@/lib/fol
 import { importDrawingFile } from "@/lib/importFile";
 import { routes } from "@/lib/routes";
 import { GitHubLink } from "@/components/ui/GitHubLink";
+import { Cloud, SkyBackdrop } from "@/components/ui/Sky";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useDialog } from "@/components/ui/useDialog";
 import {
@@ -30,6 +31,8 @@ import { FolderList } from "./FolderList";
 import { SafetyPanel } from "./SafetyPanel";
 import { SceneCard } from "./SceneCard";
 import { TrashView } from "./TrashView";
+import { TemplatePicker } from "@/components/templates/TemplatePicker";
+import type { Template } from "@/lib/templates";
 
 type DashboardData = { scenes: SceneMeta[]; trash: SceneMeta[]; folders: Folder[]; loadedAt: number };
 type Notice = { message: string; undo?: () => Promise<void> };
@@ -49,6 +52,7 @@ export function Dashboard() {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [trashOpen, setTrashOpen] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const { importCount } = useFolderSync();
   const [selectedFolder, setSelectedFolder] = useState<FolderFilter>("all");
   const [query, setQuery] = useState("");
@@ -88,6 +92,14 @@ export function Dashboard() {
 
   const handleNewDrawing = async () => {
     const scene = await createScene({ folderId: currentFolderId });
+    router.push(routes.drawing(scene.id));
+  };
+
+  const handleTemplate = async (template: Template) => {
+    // Loaded on demand: converting templates needs the (large) editor package.
+    const { templateElements } = await import("@/lib/templates/convert");
+    const elements = await templateElements(template);
+    const scene = await createScene({ name: template.name, folderId: currentFolderId, content: { elements, appState: {} } });
     router.push(routes.drawing(scene.id));
   };
 
@@ -175,8 +187,10 @@ export function Dashboard() {
 
   return (
     <div className={styles.page}>
+      <SkyBackdrop />
       <header className={styles.header}>
         <Link href={routes.home} className={styles.logo}>
+          <Cloud variant="small" className={styles.logoMark} />
           {APP_NAME}
         </Link>
         <input
@@ -199,6 +213,7 @@ export function Dashboard() {
             event.target.value = "";
           }}
         />
+        <button onClick={() => setTemplatesOpen(true)}>Templates</button>
         <button className={styles.primary} onClick={handleNewDrawing}>
           New drawing
         </button>
@@ -279,6 +294,9 @@ export function Dashboard() {
             ×
           </button>
         </div>
+      )}
+      {templatesOpen && (
+        <TemplatePicker onPick={(template) => void handleTemplate(template)} onClose={() => setTemplatesOpen(false)} />
       )}
       {dialog}
     </div>

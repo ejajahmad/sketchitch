@@ -4,6 +4,7 @@ import { routes } from "@/lib/routes";
 import { GitHubIcon, GitHubLink } from "@/components/ui/GitHubLink";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { HeroSketch } from "./HeroSketch";
+import { Cloud, CloudBand, PaperPlane } from "@/components/ui/Sky";
 import styles from "./LandingPage.module.css";
 
 const FEATURES = [
@@ -13,11 +14,11 @@ const FEATURES = [
   },
   {
     title: "Diagrams in minutes",
-    text: "Arrows stay attached when you move shapes. Paste Mermaid code to turn it into an editable diagram.",
+    text: "Start from templates, grow mind maps with Tab and Enter, and let Tidy up arrange messy diagrams for you.",
   },
   {
     title: "Present from the canvas",
-    text: "Wrap ideas in frames and they become slides. Present full screen or export to PDF and PowerPoint.",
+    text: "Frames become slides. Present with notes, a timer and a laser pointer, or export PDF, PowerPoint, GIF and video.",
   },
   {
     title: "Keep things tidy",
@@ -25,7 +26,7 @@ const FEATURES = [
   },
   {
     title: "Private by default",
-    text: "No account and no server. Your drawings are stored in this browser and work offline.",
+    text: "No account and no server. Share a link that carries the drawing itself, and install the app to use it offline.",
   },
   {
     title: "Your files, your format",
@@ -36,7 +37,7 @@ const FEATURES = [
 const STEPS = [
   { title: "Open the canvas", text: "No sign-up. It opens straight onto a blank page." },
   { title: "Sketch your idea", text: "Use the toolbar or shortcuts: R for rectangles, A for arrows, F for frames." },
-  { title: "Share it your way", text: "Export an image, save a file or present it as slides." },
+  { title: "Share it your way", text: "Send a link, embed it in your docs, download a viewer file or present it as slides." },
 ];
 
 /** Lets CSS start each item's animation slightly after the previous one. */
@@ -47,44 +48,57 @@ function staggerDelay(index: number): React.CSSProperties {
 export function LandingPage() {
   return (
     <div className={styles.page}>
-      <header className={styles.nav}>
-        <Link href={routes.home} className={styles.logo}>
-          {APP_NAME}
-        </Link>
-        <nav className={styles.navLinks}>
-          <a href="#features">Features</a>
-          <Link href={routes.drawings}>Your drawings</Link>
-          <GitHubLink />
-          <ThemeToggle />
-          <Link href={routes.app} className={styles.navCta}>
-            Open canvas
-          </Link>
-        </nav>
-      </header>
+      <div className={styles.sky}>
+        <Cloud className={`${styles.cloud} ${styles.cloudLeft}`} />
+        <Cloud className={`${styles.cloud} ${styles.cloudRight}`} />
+        <Cloud variant="small" className={`${styles.cloud} ${styles.cloudTop}`} />
+        <Cloud variant="small" className={`${styles.cloud} ${styles.cloudSmall}`} />
+        <PaperPlane className={`${styles.plane} ${styles.planeOne}`} />
+        <PaperPlane className={`${styles.plane} ${styles.planeTwo}`} />
 
-      <main>
+        <header className={styles.nav}>
+          <Link href={routes.home} className={styles.logo}>
+            <Cloud variant="small" className={styles.logoMark} />
+            {APP_NAME}
+          </Link>
+          <nav className={styles.navLinks}>
+            <a href="#features">Features</a>
+            <Link href={routes.drawings}>Your drawings</Link>
+            <GitHubLink />
+            <ThemeToggle />
+            <Link href={routes.app} className={styles.navCta}>
+              Open canvas
+            </Link>
+          </nav>
+        </header>
+
         <section className={styles.hero}>
-          <div className={styles.heroText}>
-            <h1>Sketch ideas the way you&apos;d draw them on paper.</h1>
-            <p className={styles.lead}>
-              A hand-drawn whiteboard for diagrams, wireframes and quick slides. No account
-              needed, and your drawings never leave your device.
-            </p>
-            <div className={styles.ctaRow}>
-              <Link href={routes.app} className={styles.primaryCta}>
-                Start drawing
-              </Link>
-              <Link href={routes.drawings} className={styles.secondaryCta}>
-                See your drawings
-              </Link>
-            </div>
-            <p className={styles.smallPrint}>Free · Works offline · No sign-up</p>
+          <h1>
+            Sketch ideas the way
+            <br />
+            you&apos;d draw them on paper.
+          </h1>
+          <p className={styles.lead}>
+            A hand-drawn whiteboard for diagrams, mind maps and quick slides. No account needed, and your drawings
+            never leave your device.
+          </p>
+          <div className={styles.ctaRow}>
+            <Link href={routes.app} className={styles.primaryCta}>
+              Start drawing
+            </Link>
+            <Link href={routes.drawings} className={styles.secondaryCta}>
+              See your drawings
+            </Link>
           </div>
+          <p className={styles.smallPrint}>Free · Works offline · No sign-up</p>
           <div className={styles.heroArt}>
             <HeroSketch />
           </div>
         </section>
+        <CloudBand className={styles.cloudBand} />
+      </div>
 
+      <main>
         <section id="features" className={styles.section}>
           <h2>Everything you need to think visually</h2>
           <div className={styles.featureGrid}>

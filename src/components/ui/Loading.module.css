@@ -5,7 +5,8 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  color: var(--muted);
+  /* Shown on the bare sky while a page loads. */
+  color: var(--on-sky);
   animation: sb-fade-in var(--medium) ease 200ms both;
 }
 
@@ -13,8 +14,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 3px solid var(--border);
-  border-top-color: var(--accent);
+  border: 3px solid var(--glass-border);
+  border-top-color: var(--on-sky);
   animation: spin 0.8s linear infinite;
 }
 

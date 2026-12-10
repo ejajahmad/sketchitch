@@ -2,11 +2,12 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  /* It always sits on the sky, so it matches the other sky buttons. */
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
   display: inline-grid;
   place-items: center;
-  color: var(--foreground);
+  color: var(--on-sky);
   transition:
     background-color var(--fast) ease,
     border-color var(--fast) ease,
@@ -14,7 +15,7 @@
 }
 
 .link:hover {
-  background: var(--hover);
+  background: var(--glass-hover);
   transform: rotate(-8deg) scale(1.06);
 }
 

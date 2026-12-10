@@ -1,0 +1,61 @@
+.modal {
+  margin: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 5px 6px 0 var(--cloud-edge), 0 24px 60px rgba(29, 37, 82, 0.3);
+  background: var(--surface);
+  color: var(--foreground);
+  animation: pop-in var(--medium) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal:not([open]) {
+  display: none;
+}
+
+.wide {
+  width: min(960px, calc(100vw - 32px));
+}
+
+.modal::backdrop {
+  /* A dimmed sky rather than grey. */
+  background: rgba(29, 37, 82, 0.45);
+  backdrop-filter: blur(2px);
+  animation: sb-fade-in var(--medium) ease;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.close {
+  border: none;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 8px;
+  color: var(--muted);
+}
+
+.close:hover {
+  color: var(--foreground);
+  background: var(--hover);
+}
+
+.body {
+  padding: 20px;
+  overflow: auto;
+}
