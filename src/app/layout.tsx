@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   applicationName: APP_NAME,
   authors: [{ name: AUTHOR_NAME, url: AUTHOR_URL }],
   creator: AUTHOR_NAME,
+  // Proves ownership of the site to Google Search Console.
+  verification: { google: "vIr9Zr9OhJI8ZnOkC9tMkiT_hBEpHhSfYvVbqjCPgnA" },
 };
 
 export const viewport: Viewport = {
