@@ -8,4 +8,8 @@ export const routes = {
   presenter: "/presenter",
   /** Read-only viewer for drawings shared in a link. */
   view: "/view",
+  /** Resources, linked from the site nav. */
+  start: "/start",
+  useCases: "/use-cases",
+  docs: "/docs",
 } as const;

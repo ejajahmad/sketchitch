@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { APP_NAME, REPO_URL } from "@/lib/config";
 import { routes } from "@/lib/routes";
-import { GitHubIcon, GitHubLink } from "@/components/ui/GitHubLink";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { GitHubIcon } from "@/components/ui/GitHubLink";
+import { SiteNav } from "@/components/site/SiteNav";
 import { HeroSketch } from "./HeroSketch";
 import { Cloud, CloudBand, PaperPlane } from "@/components/ui/Sky";
 import styles from "./LandingPage.module.css";
@@ -56,21 +56,7 @@ export function LandingPage() {
         <PaperPlane className={`${styles.plane} ${styles.planeOne}`} />
         <PaperPlane className={`${styles.plane} ${styles.planeTwo}`} />
 
-        <header className={styles.nav}>
-          <Link href={routes.home} className={styles.logo}>
-            <Cloud variant="small" className={styles.logoMark} />
-            {APP_NAME}
-          </Link>
-          <nav className={styles.navLinks}>
-            <a href="#features">Features</a>
-            <Link href={routes.drawings}>Your drawings</Link>
-            <GitHubLink />
-            <ThemeToggle />
-            <Link href={routes.app} className={styles.navCta}>
-              Open canvas
-            </Link>
-          </nav>
-        </header>
+        <SiteNav />
 
         <section className={styles.hero}>
           <h1>

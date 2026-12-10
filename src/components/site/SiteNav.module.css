@@ -1,0 +1,168 @@
+/* Above the drifting clouds, and above page content so the menu overlaps it. */
+.nav {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 22px 24px;
+  color: var(--on-sky);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--on-sky);
+}
+
+.logoMark {
+  width: 36px;
+  height: 18px;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-weight: 500;
+}
+
+.textLink,
+.navLinks .resourcesButton {
+  color: var(--on-sky-muted);
+  transition: color var(--fast) ease;
+}
+
+.textLink:hover,
+.navLinks .resourcesButton:hover,
+.navLinks .resourcesButton[aria-expanded="true"] {
+  color: var(--on-sky);
+}
+
+/* Buttons that sit on the sky: translucent white pills. */
+.navLinks button {
+  background: var(--glass);
+  border-color: var(--glass-border);
+  color: var(--on-sky);
+}
+
+.navLinks button:hover {
+  background: var(--glass-hover);
+}
+
+.navCta {
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 600;
+  transition:
+    transform var(--medium) var(--ease-out),
+    box-shadow var(--medium) var(--ease-out);
+}
+
+.navCta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(30, 40, 110, 0.2);
+}
+
+/* ---------- Resources menu ---------- */
+
+.resources {
+  position: relative;
+}
+
+/* Looks like the text links beside it, not like a pill button. */
+.navLinks .resourcesButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-weight: 500;
+}
+
+.navLinks .resourcesButton:hover {
+  background: none;
+}
+
+.chevron {
+  width: 12px;
+  height: 12px;
+  transition: rotate var(--medium) var(--ease-out);
+}
+
+.resourcesButton[aria-expanded="true"] .chevron {
+  rotate: 180deg;
+}
+
+.resourcesMenu {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  translate: -50% 0;
+  width: 280px;
+  list-style: none;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow:
+    4px 5px 0 var(--cloud-edge),
+    0 20px 40px rgba(29, 37, 82, 0.2);
+  transform-origin: top center;
+  animation: pop-in var(--medium) var(--ease-out);
+}
+
+.resourceLink {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  transition: background-color var(--fast) ease;
+}
+
+.resourceLink:hover,
+.resourceLink[aria-current="page"] {
+  background: var(--hover);
+}
+
+.resourceTitle {
+  font-weight: 600;
+}
+
+.resourceDescription {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .navLinks {
+    gap: 14px;
+  }
+
+  .textLink {
+    display: none;
+  }
+
+  /* Keep the menu on screen when the button is near the left edge. */
+  .resourcesMenu {
+    left: 0;
+    translate: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .logo {
+    font-size: 0;
+  }
+}
