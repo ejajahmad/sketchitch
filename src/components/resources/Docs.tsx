@@ -348,6 +348,10 @@ const SECTIONS: DocSection[] = [
           up or share them, and share links carry the drawing themselves.
         </p>
         <p>
+          The site uses Google Tag Manager to count visits to its pages. It isn&apos;t loaded on shared drawing
+          links, because those links contain the drawing itself.
+        </p>
+        <p>
           The app is free and open source under the MIT license, built on the open-source Excalidraw editor. You
           can read every line of the code on GitHub.
         </p>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { APP_NAME, REPO_URL } from "@/lib/config";
+import { APP_NAME, AUTHOR_NAME, AUTHOR_URL, REPO_URL } from "@/lib/config";
 import { routes } from "@/lib/routes";
 import { GitHubIcon } from "@/components/ui/GitHubLink";
 import { SiteNav } from "@/components/site/SiteNav";
@@ -142,7 +142,11 @@ export function LandingPage() {
 
       <footer className={styles.footer}>
         <span>
-          {APP_NAME} ·{" "}
+          {APP_NAME} · Made by{" "}
+          <a href={AUTHOR_URL} target="_blank" rel="author noreferrer">
+            {AUTHOR_NAME}
+          </a>{" "}
+          ·{" "}
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             Source code on GitHub
           </a>

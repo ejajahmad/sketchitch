@@ -1,13 +1,21 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { FolderSyncStarter } from "@/components/ui/FolderSyncStarter";
+import { GoogleTagManager } from "@/components/ui/GoogleTagManager";
 import { ServiceWorkerRegistration } from "@/components/ui/ServiceWorkerRegistration";
-import { APP_NAME } from "@/lib/config";
+import { APP_NAME, AUTHOR_NAME, AUTHOR_URL } from "@/lib/config";
+import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/seo";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: APP_NAME,
-  description: "A hand-drawn style whiteboard that keeps your drawings on your device.",
+  // Lets relative canonical and share-image URLs resolve to the real site.
+  metadataBase: new URL(SITE_URL),
+  title: { default: HOME_TITLE, template: `%s · ${APP_NAME}` },
+  description: HOME_DESCRIPTION,
+  applicationName: APP_NAME,
+  authors: [{ name: AUTHOR_NAME, url: AUTHOR_URL }],
+  creator: AUTHOR_NAME,
 };
 
 export const viewport: Viewport = {
@@ -31,6 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <FolderSyncStarter />
         <ServiceWorkerRegistration />
+        {/* It reads the URL, which a prerendered page only knows in the browser. */}
+        <Suspense fallback={null}>
+          <GoogleTagManager />
+        </Suspense>
       </body>
     </html>
   );
