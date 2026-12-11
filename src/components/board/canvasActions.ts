@@ -9,6 +9,7 @@ import { addIdea, ideaTarget, mindMapParent, planIdea } from "@/lib/diagram/mind
 import { tidyElements } from "@/lib/diagram/tidyElements";
 import { COLORS } from "@/lib/templates/shapes";
 import { centreOn } from "@/lib/templates/convert";
+import { besideOffset } from "@/lib/placement";
 
 type Api = ExcalidrawImperativeAPI;
 
@@ -37,7 +38,24 @@ export function viewportCentre(api: Api): { x: number; y: number } {
 
 export function insertElements(api: Api, elements: readonly ExcalidrawElement[]): void {
   const placed = centreOn(elements, viewportCentre(api));
-  commit(api, [...allElements(api), ...placed], placed.filter((e) => e.type !== "text" || !("containerId" in e && e.containerId)).map((e) => e.id));
+  commit(api, [...allElements(api), ...placed], selectableIds(placed));
+}
+
+/**
+ * Adds elements to the right of the drawing (or mid-screen if it's empty), so
+ * they never cover existing shapes. Returns them as placed, e.g. to zoom to.
+ */
+export function insertBesideDrawing(api: Api, elements: readonly ExcalidrawElement[]): ExcalidrawElement[] {
+  const existing = api.getSceneElements();
+  const { dx, dy } = besideOffset(elements, existing, viewportCentre(api));
+  const placed = elements.map((element) => ({ ...element, x: element.x + dx, y: element.y + dy }));
+  commit(api, [...allElements(api), ...placed], selectableIds(placed));
+  return placed;
+}
+
+/** Labels inside shapes move with their shape, so only the shapes are selected. */
+function selectableIds(elements: readonly ExcalidrawElement[]): string[] {
+  return elements.filter((e) => e.type !== "text" || !("containerId" in e && e.containerId)).map((e) => e.id);
 }
 
 export function tidyUp(api: Api): void {

@@ -23,10 +23,13 @@ import type { Snapshot } from "@/lib/types";
 import styles from "./Board.module.css";
 import { loadBoard, type LoadedBoard } from "./loadBoard";
 import { HistoryPanel } from "./HistoryPanel";
-import { insertElements, tidyUp } from "./canvasActions";
+import { insertBesideDrawing, insertElements, tidyUp } from "./canvasActions";
 import { MindMapHint } from "./MindMapHint";
 import { useMindMapKeys } from "./useMindMapKeys";
 import { TemplatePicker } from "@/components/templates/TemplatePicker";
+import { MermaidDialog } from "@/components/mermaid/MermaidDialog";
+import { mermaidToElements, type ConvertedDiagram } from "@/components/mermaid/mermaidToElements";
+import { extractMermaid } from "@/lib/mermaid";
 import { templateElements } from "@/lib/templates/convert";
 import type { Template } from "@/lib/templates";
 import { Presenter } from "@/components/present/Presenter";
@@ -71,6 +74,8 @@ function Editor({ board }: { board: LoadedBoard }) {
   const [presentation, setPresentation] = useState<Presentation | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  // Open with optional starting code (from a paste that couldn't be converted).
+  const [mermaidDialog, setMermaidDialog] = useState<{ code?: string } | null>(null);
   const [slidesOpen, setSlidesOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [mindMapMode, setMindMapMode] = useState(false);
@@ -88,6 +93,31 @@ function Editor({ board }: { board: LoadedBoard }) {
     insertElements(api, await templateElements(template));
     api.scrollToContent(undefined, { fitToViewport: true, viewportZoomFactor: 0.9, animate: true });
     if (template.id === "mind-map") setMindMapMode(true);
+  };
+
+  const insertDiagram = (diagram: ConvertedDiagram) => {
+    if (!api) return;
+    // Pictures (for diagram types that can't become shapes) must exist before the elements that show them.
+    const files = Object.values(diagram.files);
+    if (files.length > 0) api.addFiles(files);
+    const placed = insertBesideDrawing(api, diagram.elements);
+    // Bring the new diagram into view, zooming out if it's too big but never zooming in past 100%.
+    api.scrollToContent(placed, { fitToContent: true, animate: true });
+  };
+
+  const handleMermaidInsert = (diagram: ConvertedDiagram) => {
+    setMermaidDialog(null);
+    insertDiagram(diagram);
+  };
+
+  /** Pasted Mermaid becomes a diagram; if it can't be read, the dialog opens with it to fix. */
+  const pasteMermaid = async (code: string) => {
+    try {
+      insertDiagram(await mermaidToElements(code));
+      api?.setToast({ message: "Turned your Mermaid code into a diagram. Ctrl/Cmd+Z to undo.", closable: true, duration: 4000 });
+    } catch {
+      setMermaidDialog({ code });
+    }
   };
 
   const handleRename = (nextName: string) => {
@@ -189,6 +219,12 @@ function Editor({ board }: { board: LoadedBoard }) {
           autosave({ elements, appState, files });
         }}
         onLibraryChange={(items) => saveLibrary(items)}
+        onPaste={(data) => {
+          const code = data.text ? extractMermaid(data.text) : null;
+          if (!code) return true; // Not Mermaid: let the editor paste it as usual.
+          void pasteMermaid(code);
+          return false;
+        }}
         renderTopRightUI={() => (
           <TopBar
             name={name}
@@ -210,6 +246,7 @@ function Editor({ board }: { board: LoadedBoard }) {
           <MainMenu.Separator />
           <MainMenu.Item onSelect={() => setShareOpen(true)}>Share, embed or export as .html…</MainMenu.Item>
           <MainMenu.Item onSelect={() => setTemplatesOpen(true)}>Add a template…</MainMenu.Item>
+          <MainMenu.Item onSelect={() => setMermaidDialog({})}>Diagram from Mermaid…</MainMenu.Item>
           <MainMenu.Item onSelect={() => setMindMapMode((on) => !on)}>
             {mindMapMode ? "Turn off mind-map mode" : "Mind-map mode"}
           </MainMenu.Item>
@@ -241,6 +278,14 @@ function Editor({ board }: { board: LoadedBoard }) {
           title="Add a template"
           onPick={(template) => void handleTemplate(template)}
           onClose={() => setTemplatesOpen(false)}
+        />
+      )}
+
+      {mermaidDialog && (
+        <MermaidDialog
+          initialCode={mermaidDialog.code}
+          onInsert={handleMermaidInsert}
+          onClose={() => setMermaidDialog(null)}
         />
       )}
 

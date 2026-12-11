@@ -1,0 +1,162 @@
+.examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.examplesLabel {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.example {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 13px;
+  transition:
+    background-color var(--fast) ease,
+    border-color var(--fast) ease;
+}
+
+.example:hover {
+  background: var(--hover);
+}
+
+.example[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.paneLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.code,
+.preview {
+  height: 360px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.code {
+  resize: none;
+  padding: 12px 14px;
+  font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--foreground);
+  background: var(--background);
+  tab-size: 2;
+}
+
+.code:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Always white, like the canvas the diagram lands on. */
+.preview {
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.preview svg {
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+}
+
+.hint,
+.error {
+  max-width: 28em;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hint {
+  color: #6b7280;
+}
+
+.error {
+  color: #c92a2a;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.insert {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+  transition: opacity var(--fast) ease;
+}
+
+.insert:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.insert kbd {
+  font: inherit;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+@media (max-width: 720px) {
+  .panes {
+    grid-template-columns: 1fr;
+  }
+
+  .code,
+  .preview {
+    height: 220px;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

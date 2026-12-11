@@ -40,7 +40,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     path: routes.docs,
     title: "Documentation",
     description:
-      "How every feature works: canvas, keyboard shortcuts, templates, mind maps, presenting, exporting, sharing and backups.",
+      "How every feature works: canvas, shortcuts, templates, Mermaid, mind maps, presenting, exporting, sharing and backups.",
     priority: 0.7,
   },
 ];

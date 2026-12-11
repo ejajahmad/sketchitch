@@ -14,7 +14,7 @@ const FEATURES = [
   },
   {
     title: "Diagrams in minutes",
-    text: "Start from templates, grow mind maps with Tab and Enter, and let Tidy up arrange messy diagrams for you.",
+    text: "Start from templates, paste Mermaid code, grow mind maps with Tab and Enter, and let Tidy up arrange messy diagrams.",
   },
   {
     title: "Present from the canvas",

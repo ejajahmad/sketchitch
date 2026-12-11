@@ -113,6 +113,33 @@ const SECTIONS: DocSection[] = [
     ),
   },
   {
+    id: "mermaid",
+    title: "Mermaid diagrams",
+    body: (
+      <>
+        <p>
+          If you write diagrams as code with Mermaid, you can turn that code into a hand-drawn diagram. Flowcharts,
+          sequence diagrams and class diagrams become shapes and arrows you can move and edit. Other types, like
+          entity-relationship diagrams and Gantt charts, are added as a picture.
+        </p>
+        <ul>
+          <li>
+            <strong>Paste it:</strong> copy Mermaid code and paste it onto the canvas. A Markdown code block starting
+            with <code>```mermaid</code> works too, so you can copy one straight from a README.
+          </li>
+          <li>
+            <strong>Write it:</strong> choose <strong>Diagram from Mermaid…</strong> from the editor&apos;s menu. Start
+            from an example, edit the code and watch the preview, then click <strong>Insert</strong> or press{" "}
+            <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>.
+          </li>
+        </ul>
+        <p>
+          If pasted code has a mistake, the dialog opens with it and tells you which line to check.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "mind-maps",
     title: "Mind maps",
     body: (
