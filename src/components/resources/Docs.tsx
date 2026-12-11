@@ -283,7 +283,8 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>
-          Click <strong>Share</strong> in the top bar. Nothing you share is stored on a server.
+          Click <strong>Share</strong> in the top bar. Links, embed code and viewer files aren&apos;t stored on a
+          server. To edit together instead, see <a href="#collaboration">Live collaboration</a>.
         </p>
         <ul>
           <li>
@@ -312,7 +313,7 @@ const SECTIONS: DocSection[] = [
       <>
         <p>
           Drawings save automatically as you work and are kept in this browser&apos;s storage, on this device. They
-          aren&apos;t uploaded anywhere.
+          aren&apos;t uploaded anywhere unless you <a href="#accounts">sign in to sync</a>.
         </p>
         <h3>Your drawings</h3>
         <p>
@@ -349,6 +350,58 @@ const SECTIONS: DocSection[] = [
     ),
   },
   {
+    id: "accounts",
+    title: "Accounts and sync",
+    body: (
+      <>
+        <p>
+          You never need an account. Sign in (with Google or a link sent to your email) only if you want your
+          drawings on every device: open <Link href={routes.drawings}>Your drawings</Link> and choose{" "}
+          <strong>Sign in to sync</strong>.
+        </p>
+        <ul>
+          <li>Drawings already in this browser are added to your account when you sign in.</li>
+          <li>
+            Each drawing syncs a few seconds after you stop editing. If it was changed on two devices, the newer
+            edit wins.
+          </li>
+          <li>Folders, the trash and images sync too. Deleting a drawing for good deletes it everywhere.</li>
+          <li>The dot on your picture shows whether everything is synced, still syncing or waiting to go online.</li>
+        </ul>
+        <p className={styles.tip}>
+          When you sign out you choose whether to keep the drawings in this browser or remove them, for example on
+          a shared computer.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "collaboration",
+    title: "Live collaboration",
+    body: (
+      <>
+        <p>
+          Open <strong>Share</strong> in the editor and choose <strong>Start live collaboration</strong>. Everyone
+          in the session sees each other&apos;s edits, cursors and selections as they happen.
+        </p>
+        <ul>
+          <li>
+            <strong>Invite by email:</strong> only those addresses can join, after signing in with them.
+          </li>
+          <li>
+            <strong>Let anyone with the link join:</strong> turn this on to share the invite link more widely. Turn it
+            off again at any time.
+          </li>
+          <li>
+            Everyone who joins keeps their own copy of the drawing. <strong>Stop live collaboration</strong> ends the
+            session for everyone; their copies stay with them.
+          </li>
+        </ul>
+        <p className={styles.tip}>Everyone needs to sign in to join, so you always know who is drawing.</p>
+      </>
+    ),
+  },
+  {
     id: "offline",
     title: "Installing and working offline",
     body: (
@@ -371,12 +424,17 @@ const SECTIONS: DocSection[] = [
     body: (
       <>
         <p>
-          There is no account and no server storing your drawings. They stay in your browser until you export, back
-          up or share them, and share links carry the drawing themselves.
+          Without an account, no server stores your drawings. They stay in your browser until you export, back up or
+          share them, and share links carry the drawing themselves.
         </p>
         <p>
-          The site uses Google Tag Manager to count visits to its pages. It isn&apos;t loaded on shared drawing
-          links, because those links contain the drawing itself.
+          If you sign in, your drawings are stored in your account (on Google Firebase) so they can reach your
+          other devices; only you can read them. Live sessions are stored there too, readable only by the people
+          you let in, and removed when you stop the session.
+        </p>
+        <p>
+          The site uses Google Tag Manager and Firebase Analytics to count visits to its pages. Neither is loaded on
+          shared drawing links, invite links or sign-in links, because those links carry private details.
         </p>
         <p>
           The app is free and open source under the MIT license, built on the open-source Excalidraw editor. You

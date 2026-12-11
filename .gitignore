@@ -42,3 +42,8 @@ next-env.d.ts
 
 # copied from node_modules by scripts/copy-fonts.mjs
 /public/fonts
+
+# Firebase CLI
+firebase-debug.log
+firestore-debug.log
+.firebase/

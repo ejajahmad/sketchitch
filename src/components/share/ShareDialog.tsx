@@ -8,12 +8,14 @@ import { downloadBlob } from "@/lib/download";
 import { getImageFileIds } from "@/lib/sceneState";
 import { buildShareUrl, embedCode, LONG_LINK, MAX_LINK, type SharedDrawing } from "@/lib/shareLink";
 import { buildViewerHtml } from "@/lib/viewerHtml";
+import { CollaborationPanel, type LiveControls } from "./CollaborationPanel";
+import { CopyField } from "./CopyField";
 import styles from "./ShareDialog.module.css";
 
-type Props = { api: ExcalidrawImperativeAPI; name: string; onClose: () => void };
+type Props = { api: ExcalidrawImperativeAPI; name: string; live: LiveControls; onClose: () => void };
 
-/** Share without a server: a link holding the drawing, embed code, or a standalone .html file. */
-export function ShareDialog({ api, name, onClose }: Props) {
+/** Draw together live, or share a copy without a server: a link holding the drawing, embed code, or a .html file. */
+export function ShareDialog({ api, name, live, onClose }: Props) {
   const [drawing] = useState(() => currentDrawing(api, name));
   const [link] = useState(() => buildShareUrl(location.origin, drawing));
   const [embedLink] = useState(() => buildShareUrl(location.origin, drawing, { embed: true }));
@@ -22,8 +24,10 @@ export function ShareDialog({ api, name, onClose }: Props) {
 
   return (
     <Modal title="Share" onClose={onClose}>
+      <CollaborationPanel live={live} />
+
       <section className={styles.section}>
-        <h3>Link with the drawing inside</h3>
+        <h3>Read-only link with the drawing inside</h3>
         <p className={styles.muted}>
           Anyone with this link can view a read-only copy. The drawing is packed into the link itself, so nothing is
           uploaded. Later edits aren&apos;t included; share a new link after changing it.
@@ -63,27 +67,6 @@ export function ShareDialog({ api, name, onClose }: Props) {
         <DownloadViewerButton drawing={drawing} />
       </section>
     </Modal>
-  );
-}
-
-function CopyField({ value, label, multiline }: { value: string; label: string; multiline?: boolean }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    await navigator.clipboard.writeText(value);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-  };
-  return (
-    <div className={styles.copyField}>
-      {multiline ? (
-        <textarea readOnly value={value} rows={3} onFocus={(event) => event.currentTarget.select()} />
-      ) : (
-        <input readOnly value={value} onFocus={(event) => event.currentTarget.select()} />
-      )}
-      <button className={styles.primary} onClick={() => void copy()}>
-        {copied ? "Copied" : label}
-      </button>
-    </div>
   );
 }
 

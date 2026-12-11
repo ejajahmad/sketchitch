@@ -9,6 +9,7 @@ import { filterScenes, type FolderFilter } from "@/lib/dashboard";
 import { createFolder, deleteFolder, listFolders, renameFolder } from "@/lib/folders";
 import { importDrawingFile } from "@/lib/importFile";
 import { routes } from "@/lib/routes";
+import { AccountButton } from "@/components/account/AccountButton";
 import { GitHubLink } from "@/components/ui/GitHubLink";
 import { Cloud, SkyBackdrop } from "@/components/ui/Sky";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -23,6 +24,7 @@ import {
   moveSceneToTrash,
   renameScene,
   restoreSceneFromTrash,
+  subscribeToSceneChanges,
 } from "@/lib/scenes";
 import { emptyTrash, purgeExpiredTrash } from "@/lib/trash";
 import type { Folder, FolderId, SceneMeta } from "@/lib/types";
@@ -79,6 +81,21 @@ export function Dashboard() {
     };
     // importCount: drawings arrived from the sync folder.
   }, [showData, importCount]);
+
+  // Drawings that arrive from the account (edited on another device) show up without a reload.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = subscribeToSceneChanges(({ source }) => {
+      if (source !== "remote") return;
+      clearTimeout(timer);
+      // A first sync can bring many drawings at once; reload once they've settled.
+      timer = setTimeout(() => void loadDashboardData().then(showData), 300);
+    });
+    return () => {
+      clearTimeout(timer);
+      stop();
+    };
+  }, [showData]);
 
   // Notices fade away on their own.
   useEffect(() => {
@@ -202,6 +219,7 @@ export function Dashboard() {
         />
         <GitHubLink />
         <ThemeToggle />
+        <AccountButton />
         <button onClick={() => fileInput.current?.click()}>Open file</button>
         <input
           ref={fileInput}
@@ -268,7 +286,7 @@ export function Dashboard() {
           )}
           {!trashOpen && (
             <p className={styles.footnote}>
-              Drawings are saved in this browser. Download a backup or sync to a folder to keep a copy elsewhere.
+              Drawings are saved in this browser. Sign in to sync them across your devices, or download a backup.
             </p>
           )}
         </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AccountButton } from "@/components/account/AccountButton";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import styles from "./Board.module.css";
 
@@ -38,9 +39,10 @@ export function TopBar({ name, onRename, onTidy, onSlides, onShare, onPresent }:
         }}
       />
       <ThemeToggle />
+      <AccountButton className={styles.toolButton} signInLabel="Sign in" />
       <ToolButton icon={TIDY_ICON} label="Tidy up" title="Tidy up: neatly re-arrange the diagram (or the selection)" onClick={onTidy} />
       <ToolButton icon={SLIDES_ICON} label="Slides" title="Slide order and speaker notes" onClick={onSlides} />
-      <ToolButton icon={SHARE_ICON} label="Share" title="Share a link, embed code or a single .html file" onClick={onShare} />
+      <ToolButton icon={SHARE_ICON} label="Share" title="Draw together live, or share a link, embed code or a .html file" onClick={onShare} />
       <button className={styles.presentButton} onClick={onPresent} title="Present frames as slides" aria-label="Present">
         <svg {...iconProps} fill="currentColor" stroke="none">
           <path d="M7 4.5v15l13-7.5z" />

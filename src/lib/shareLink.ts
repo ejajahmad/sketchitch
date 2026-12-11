@@ -3,6 +3,7 @@
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
 import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
+import { fromBase64Url, toBase64Url } from "./base64url";
 import { routes } from "./routes";
 
 export type SharedDrawing = {
@@ -62,18 +63,4 @@ export function readShareHash(hash: string): SharedDrawing | null {
 export function embedCode(url: string, title: string, size = { width: 800, height: 500 }): string {
   const safeTitle = title.replace(/[&"<>]/g, (char) => `&#${char.charCodeAt(0)};`);
   return `<iframe src="${url.replace(/"/g, "%22")}" title="${safeTitle}" width="${size.width}" height="${size.height}" style="border:1px solid #ddd;border-radius:8px" loading="lazy"></iframe>`;
-}
-
-// base64url: like base64, but safe in URLs (no "+", "/" or "=").
-function toBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  const chunk = 0x8000; // avoid call-stack limits on large drawings
-  for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function fromBase64Url(text: string): Uint8Array {
-  const base64 = text.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4));
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }

@@ -26,7 +26,11 @@ const FEATURES = [
   },
   {
     title: "Private by default",
-    text: "No account and no server. Share a link that carries the drawing itself, and install the app to use it offline.",
+    text: "No account needed: drawings stay on your device. Share a link that carries the drawing itself, and install the app to use it offline.",
+  },
+  {
+    title: "Draw together, live",
+    text: "Sign in to see each other's edits and cursors as they happen, and to keep your drawings in step on every device.",
   },
   {
     title: "Your files, your format",
@@ -65,8 +69,8 @@ export function LandingPage() {
             you&apos;d draw them on paper.
           </h1>
           <p className={styles.lead}>
-            A hand-drawn whiteboard for diagrams, mind maps and quick slides. No account needed, and your drawings
-            never leave your device.
+            A hand-drawn whiteboard for diagrams, mind maps and quick slides. No account needed: your drawings stay
+            on your device unless you sign in to sync them or draw together.
           </p>
           <div className={styles.ctaRow}>
             <Link href={routes.app} className={styles.primaryCta}>

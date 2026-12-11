@@ -29,6 +29,8 @@ export type SceneMeta = {
   thumbnail: string | null;
   /** When the drawing was moved to the trash; missing or null means it isn't in the trash. */
   deletedAt?: number | null;
+  /** The live collaboration room this drawing is linked to, if any. */
+  roomId?: string | null;
 };
 
 export type SceneContent = {

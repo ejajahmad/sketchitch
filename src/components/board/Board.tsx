@@ -1,7 +1,7 @@
 "use client";
 
 import "@/lib/excalidrawAssets";
-import { Excalidraw, MainMenu, getSceneVersion } from "@excalidraw/excalidraw";
+import { CaptureUpdateAction, Excalidraw, MainMenu, getSceneVersion } from "@excalidraw/excalidraw";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
@@ -14,7 +14,10 @@ import { loadTransition, type PresentedSlide } from "@/lib/presentation";
 import { downloadBlob } from "@/lib/download";
 import { REPO_URL } from "@/lib/config";
 import { routes } from "@/lib/routes";
-import { createScene, renameScene } from "@/lib/scenes";
+import { createRoom, deleteRoom } from "@/lib/collab/roomStore";
+import { getFiles } from "@/lib/files";
+import { getImageFileIds } from "@/lib/sceneState";
+import { createScene, getScene, renameScene, setSceneRoom, subscribeToSceneChanges } from "@/lib/scenes";
 import { exportSlidesToPdf, exportSlidesToPptx } from "@/lib/slideExport";
 import { getSlideNotes, getSlides, getSlideTitle } from "@/lib/slides";
 import { Loading } from "@/components/ui/Loading";
@@ -38,6 +41,9 @@ import { ShareDialog } from "@/components/share/ShareDialog";
 import { restoreVersion } from "./restoreVersion";
 import { TopBar } from "./TopBar";
 import { useAutosave } from "./useAutosave";
+import { useCollaboration } from "./useCollaboration";
+import { useAccount } from "@/components/account/useAccount";
+import type { LiveControls } from "@/components/share/CollaborationPanel";
 
 type LoadState = { status: "loading" } | { status: "missing" } | { status: "ready"; board: LoadedBoard };
 
@@ -84,8 +90,50 @@ function Editor({ board }: { board: LoadedBoard }) {
   // reports its old theme, and syncing that back would flip the theme forever.
   const theme = useSyncExternalStore(subscribeToTheme, getTheme, () => "light" as Theme);
   const autosave = useAutosave(board.sceneId, getSceneVersion(board.initialData.elements ?? []));
+  const accountState = useAccount();
+  const account = accountState.status === "signed-in" ? accountState.account : null;
+  const [roomId, setRoomId] = useState(board.roomId);
+  const { collaboration, onSceneChange, onPointerUpdate } = useCollaboration(api, roomId, account);
 
   useMindMapKeys(api, mindMapMode);
+
+  const unlinkRoom = async () => {
+    await setSceneRoom(board.sceneId, null);
+    setRoomId(null);
+  };
+
+  const live: LiveControls = {
+    collaboration,
+    start: async () => {
+      if (!account) return;
+      const room = await createRoom(account, name);
+      await setSceneRoom(board.sceneId, room.id);
+      setRoomId(room.id);
+    },
+    stop: async () => {
+      if (roomId) await deleteRoom(roomId);
+      await unlinkRoom();
+    },
+    leave: unlinkRoom,
+  };
+
+  // The owner ended the session (or removed this person): keep drawing alone, with a copy of the drawing.
+  const sessionEnded = collaboration.status === "ended";
+  useEffect(() => {
+    if (!sessionEnded) return;
+    api?.setToast({ message: "The live session ended. Your copy of the drawing stays here.", closable: true });
+    void setSceneRoom(board.sceneId, null).then(() => setRoomId(null));
+  }, [sessionEnded, api, board.sceneId]);
+
+  // Edits to this drawing made on another device arrive through account sync.
+  // (In a live session they arrive through the room instead.)
+  useEffect(() => {
+    if (!api || roomId) return;
+    return subscribeToSceneChanges(({ id, kind, source }) => {
+      if (id !== board.sceneId || kind !== "saved" || source !== "remote") return;
+      void showSavedCopy(api, board.sceneId);
+    });
+  }, [api, roomId, board.sceneId]);
 
   const handleTemplate = async (template: Template) => {
     setTemplatesOpen(false);
@@ -215,8 +263,11 @@ function Editor({ board }: { board: LoadedBoard }) {
         name={name}
         aiEnabled={false}
         theme={theme}
+        isCollaborating={collaboration.status === "live"}
+        onPointerUpdate={onPointerUpdate}
         onChange={(elements, appState, files) => {
           autosave({ elements, appState, files });
+          onSceneChange();
         }}
         onLibraryChange={(items) => saveLibrary(items)}
         onPaste={(data) => {
@@ -244,7 +295,7 @@ function Editor({ board }: { board: LoadedBoard }) {
             <MainMenu.ItemLink href={REPO_URL}>Source code on GitHub</MainMenu.ItemLink>
           </MainMenu.Group>
           <MainMenu.Separator />
-          <MainMenu.Item onSelect={() => setShareOpen(true)}>Share, embed or export as .html…</MainMenu.Item>
+          <MainMenu.Item onSelect={() => setShareOpen(true)}>Collaborate live or share…</MainMenu.Item>
           <MainMenu.Item onSelect={() => setTemplatesOpen(true)}>Add a template…</MainMenu.Item>
           <MainMenu.Item onSelect={() => setMermaidDialog({})}>Diagram from Mermaid…</MainMenu.Item>
           <MainMenu.Item onSelect={() => setMindMapMode((on) => !on)}>
@@ -289,7 +340,7 @@ function Editor({ board }: { board: LoadedBoard }) {
         />
       )}
 
-      {shareOpen && api && <ShareDialog api={api} name={name} onClose={() => setShareOpen(false)} />}
+      {shareOpen && api && <ShareDialog api={api} name={name} live={live} onClose={() => setShareOpen(false)} />}
 
       {slidesOpen && api && (
         <SlidesPanel
@@ -317,4 +368,15 @@ function Editor({ board }: { board: LoadedBoard }) {
       )}
     </div>
   );
+}
+
+/** Shows the copy of the drawing saved here, after sync brought a newer one from another device. */
+async function showSavedCopy(api: ExcalidrawImperativeAPI, sceneId: string): Promise<void> {
+  const scene = await getScene(sceneId);
+  if (!scene) return;
+  const have = api.getFiles();
+  const missing = getImageFileIds(scene.elements).filter((id) => !have[id]);
+  if (missing.length > 0) api.addFiles(await getFiles(missing));
+  // Not undoable: it's someone else's edit, not this person's.
+  api.updateScene({ elements: scene.elements, captureUpdate: CaptureUpdateAction.NEVER });
 }

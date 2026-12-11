@@ -9,7 +9,8 @@ const EMPTY_CONTENT: SceneContent = { elements: [], appState: {} };
 // Lets other features (folder sync) react to changes without this module
 // knowing about them.
 
-export type SceneChange = { id: SceneId; kind: "saved" | "deleted" };
+/** "remote" changes came from the account (cloud sync), so sync mustn't send them back. */
+export type SceneChange = { id: SceneId; kind: "saved" | "deleted"; source?: "local" | "remote" };
 const changeListeners = new Set<(change: SceneChange) => void>();
 
 export function subscribeToSceneChanges(listener: (change: SceneChange) => void): () => void {
@@ -108,8 +109,12 @@ export async function saveSceneContent(
   if (markUpdated) notifyChange({ id, kind: "saved" });
 }
 
-/** Writes a whole drawing as given, creating or replacing it (used by restore and sync). */
-export async function putScene(meta: SceneMeta, content: SceneContent): Promise<void> {
+/**
+ * Writes a whole drawing as given, creating or replacing it (used by restore
+ * and sync). Pass `fromAccount` when it came from cloud sync, so open pages
+ * refresh without sync sending it back.
+ */
+export async function putScene(meta: SceneMeta, content: SceneContent, { fromAccount = false } = {}): Promise<void> {
   const db = await getDb();
   const tx = db.transaction(["sceneMeta", "sceneContent"], "readwrite");
   await Promise.all([
@@ -117,6 +122,7 @@ export async function putScene(meta: SceneMeta, content: SceneContent): Promise<
     tx.objectStore("sceneContent").put({ id: meta.id, ...content }),
     tx.done,
   ]);
+  if (fromAccount) notifyChange({ id: meta.id, kind: "saved", source: "remote" });
 }
 
 export async function renameScene(id: SceneId, name: string): Promise<void> {
@@ -136,7 +142,7 @@ export async function restoreSceneFromTrash(id: SceneId): Promise<void> {
 }
 
 /** Removes a drawing and its version history for good. */
-export async function deleteSceneForever(id: SceneId): Promise<void> {
+export async function deleteSceneForever(id: SceneId, { fromAccount = false } = {}): Promise<void> {
   const db = await getDb();
   const tx = db.transaction(["sceneMeta", "sceneContent", "snapshots"], "readwrite");
   const snapshotIds = await tx.objectStore("snapshots").index("bySceneId").getAllKeys(id);
@@ -146,7 +152,28 @@ export async function deleteSceneForever(id: SceneId): Promise<void> {
     ...snapshotIds.map((snapshotId) => tx.objectStore("snapshots").delete(snapshotId)),
     tx.done,
   ]);
-  notifyChange({ id, kind: "deleted" });
+  notifyChange({ id, kind: "deleted", source: fromAccount ? "remote" : "local" });
+}
+
+/** Links a drawing to a live collaboration room, or unlinks it with null. */
+export async function setSceneRoom(id: SceneId, roomId: string | null): Promise<void> {
+  await updateMeta(id, { roomId });
+}
+
+export async function findSceneByRoom(roomId: string): Promise<SceneMeta | null> {
+  return (await listAllScenes()).find((meta) => meta.roomId === roomId) ?? null;
+}
+
+/**
+ * Removes every drawing, folder and image from this browser without telling
+ * sync, for "remove my drawings from this device" when signing out. The
+ * account keeps its copies.
+ */
+export async function clearDrawingsOnThisDevice(): Promise<void> {
+  const db = await getDb();
+  const stores = ["sceneMeta", "sceneContent", "snapshots", "folders", "files"] as const;
+  const tx = db.transaction([...stores], "readwrite");
+  await Promise.all([...stores.map((store) => tx.objectStore(store).clear()), tx.done]);
 }
 
 export async function duplicateScene(id: SceneId): Promise<SceneMeta> {

@@ -12,4 +12,8 @@ export const routes = {
   start: "/start",
   useCases: "/use-cases",
   docs: "/docs",
+  /** Opens a live collaboration invite link (room id in the hash). */
+  join: "/join",
+  /** Where email sign-in links land. */
+  signInFinish: "/signin/finish",
 } as const;

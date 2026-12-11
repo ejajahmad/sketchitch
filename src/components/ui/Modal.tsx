@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import styles from "./Modal.module.css";
 
 type Props = {
@@ -10,7 +11,10 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** A larger dialog for content (template picker, share options). Escape or the backdrop closes it. */
+/**
+ * A larger dialog for content (template picker, share options). Escape or the backdrop closes it.
+ * Rendered at the end of the page, so styles of whatever opened it (a toolbar, the editor) don't leak in.
+ */
 export function Modal({ title, onClose, wide, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -18,7 +22,7 @@ export function Modal({ title, onClose, wide, children }: Props) {
     dialog.current?.showModal();
   }, []);
 
-  return (
+  return createPortal(
     <dialog
       ref={dialog}
       className={wide ? `${styles.modal} ${styles.wide}` : styles.modal}
@@ -40,6 +44,7 @@ export function Modal({ title, onClose, wide, children }: Props) {
         </button>
       </header>
       <div className={styles.body}>{children}</div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

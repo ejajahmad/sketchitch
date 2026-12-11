@@ -1,16 +1,20 @@
-// When to load Google Tag Manager, and the snippet that starts it.
+// When to load analytics (Google Tag Manager and Firebase Analytics), and
+// the snippet that starts Tag Manager.
 
 import { routes } from "./routes";
 
 /**
- * Production only, so local testing doesn't count as visits. Never on the
- * shared viewer: its URL carries the whole drawing, and that must not be
- * sent to analytics.
+ * Pages whose URL holds something private: a whole drawing (shared viewer),
+ * an invite to a live session, or a one-time sign-in code. Analytics never
+ * loads on them, so those URLs are never sent anywhere.
  */
-export function shouldLoadTagManager(pathname: string | null, environment: string | undefined): boolean {
+const PRIVATE_URL_PAGES = [routes.view, routes.join, routes.signInFinish];
+
+/** Production only, so local testing doesn't count as visits. */
+export function shouldLoadAnalytics(pathname: string | null, environment: string | undefined): boolean {
   if (environment !== "production") return false;
   if (pathname === null) return false;
-  return pathname !== routes.view && !pathname.startsWith(`${routes.view}/`);
+  return !PRIVATE_URL_PAGES.some((page) => pathname === page || pathname.startsWith(`${page}/`));
 }
 
 /** Google's standard container snippet, for one container id. */

@@ -1,0 +1,265 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users/{uid}/drawings  (private to the account)
+// Document ID: the drawing's local id
+// Fields:
+//   - name: string (required, 1-200)
+//   - folderId: string | null (required, <= 100)
+//   - folderName: string | null (required, <= 200)
+//   - createdAt, updatedAt: number (required, > 0)
+//   - deletedAt: number | null (required) - when moved to the trash
+//   - thumbnail: string | null (required, <= 900 KB) - PNG data URL
+//   - roomId: string | null (required, 32 hex)
+//   - partsKey: string (required, <= 40)
+//   - partCount: int (required, 0-100)
+//   - fileIds: list (required, <= 500 entries)
+//   - deletedForever: bool (optional) - tombstone so other devices delete it too
+// Subcollection parts/{partId}: { data: string <= 900,000 }
+//
+// Collection: users/{uid}/files  (images, private to the account)
+// Fields: partCount: int (1-100). Subcollection parts/{index}: { data: string }
+//
+// Collection: rooms  (live collaboration)
+// Document ID: 32 lowercase hex characters (unguessable; it is the invite link)
+// Fields:
+//   - name: string (required, 1-200)
+//   - ownerUid: string (required, immutable) - the account that started the room
+//   - ownerName: string (required, 1-100, immutable)
+//   - linkEnabled: bool (required) - anyone signed in with the link may join
+//   - allowedEmails: list of lowercase emails (required, <= 100)
+//   - createdAt: number (required, immutable)
+//
+// rooms/{roomId}/elements/{elementId}: { data: JSON string, version: int, by: uid }
+// rooms/{roomId}/files/{fileId}: { partCount: int, by: uid }, parts/{index}: { data }
+// rooms/{roomId}/presence/{uid}: { name, photoUrl, color, pointer, button,
+//                                  selectedIds, updatedAt } - one per person
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isNullableString(value, maxLen) {
+      return value == null || isString(value, 0, maxLen);
+    }
+
+    function isTime(value) {
+      return value is number && value > 0;
+    }
+
+    function isPart(data) {
+      return data.keys().hasOnly(['data']) && data.keys().hasAll(['data'])
+        && isString(data.data, 0, 900000);
+    }
+
+    // ---------- Rooms ----------
+
+    function roomPath(roomId) {
+      return /databases/$(database)/documents/rooms/$(roomId);
+    }
+
+    function roomData(roomId) {
+      return get(roomPath(roomId)).data;
+    }
+
+    // Who may enter a room. Mirrored in src/lib/collab/room.ts (canJoinRoom).
+    function canJoinRoomData(room) {
+      return isAuthenticated() && (
+        room.ownerUid == request.auth.uid
+        || room.linkEnabled == true
+        || (request.auth.token.email_verified == true
+            && request.auth.token.email is string
+            && request.auth.token.email.lower() in room.allowedEmails)
+      );
+    }
+
+    function canJoin(roomId) {
+      return exists(roomPath(roomId)) && canJoinRoomData(roomData(roomId));
+    }
+
+    function isRoomOwner(roomId) {
+      return isAuthenticated() && exists(roomPath(roomId))
+        && roomData(roomId).ownerUid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Domain Validators (used by both create and update)
+    // ===============================================================
+
+    function isValidDrawing(data) {
+      let fields = ['name', 'folderId', 'folderName', 'createdAt', 'updatedAt', 'deletedAt',
+                    'thumbnail', 'roomId', 'partsKey', 'partCount', 'fileIds', 'deletedForever'];
+      let required = ['name', 'folderId', 'folderName', 'createdAt', 'updatedAt', 'deletedAt',
+                      'thumbnail', 'roomId', 'partsKey', 'partCount', 'fileIds'];
+      return hasOnlyAllowedFields(fields) && hasRequiredFields(required)
+        && isString(data.name, 1, 200)
+        && isNullableString(data.folderId, 100)
+        && isNullableString(data.folderName, 200)
+        && isTime(data.createdAt)
+        && isTime(data.updatedAt)
+        && (data.deletedAt == null || isTime(data.deletedAt))
+        && isNullableString(data.thumbnail, 900000)
+        && (data.roomId == null || data.roomId.matches('^[0-9a-f]{32}$'))
+        && isString(data.partsKey, 1, 40)
+        && data.partCount is int && data.partCount >= 0 && data.partCount <= 100
+        && data.fileIds is list && data.fileIds.size() <= 500
+        && (!('deletedForever' in data) || data.deletedForever is bool);
+    }
+
+    function isValidAccountFile(data) {
+      return hasOnlyAllowedFields(['partCount']) && hasRequiredFields(['partCount'])
+        && data.partCount is int && data.partCount >= 1 && data.partCount <= 100;
+    }
+
+    function isValidRoom(data) {
+      let fields = ['name', 'ownerUid', 'ownerName', 'linkEnabled', 'allowedEmails', 'createdAt'];
+      return hasOnlyAllowedFields(fields) && hasRequiredFields(fields)
+        && isString(data.name, 1, 200)
+        && isString(data.ownerUid, 1, 128)
+        && isString(data.ownerName, 1, 100)
+        && data.linkEnabled is bool
+        && data.allowedEmails is list && data.allowedEmails.size() <= 100
+        && isTime(data.createdAt);
+    }
+
+    function isValidElement(data) {
+      let fields = ['data', 'version', 'by'];
+      return hasOnlyAllowedFields(fields) && hasRequiredFields(fields)
+        && isString(data.data, 2, 1000000)
+        && data.version is int && data.version >= 0
+        && data.by == request.auth.uid;
+    }
+
+    function isValidRoomFile(data) {
+      let fields = ['partCount', 'by'];
+      return hasOnlyAllowedFields(fields) && hasRequiredFields(fields)
+        && data.partCount is int && data.partCount >= 1 && data.partCount <= 100
+        && data.by == request.auth.uid;
+    }
+
+    function isValidPointer(pointer) {
+      return pointer == null || (
+        pointer is map && pointer.keys().hasOnly(['x', 'y', 'tool']) && pointer.keys().hasAll(['x', 'y', 'tool'])
+        && pointer.x is number && pointer.y is number
+        && pointer.tool in ['pointer', 'laser']
+      );
+    }
+
+    function isValidPresence(data) {
+      let fields = ['name', 'photoUrl', 'color', 'pointer', 'button', 'selectedIds', 'updatedAt'];
+      return hasOnlyAllowedFields(fields) && hasRequiredFields(fields)
+        && isString(data.name, 1, 100)
+        && isNullableString(data.photoUrl, 2000)
+        && data.color is map && data.color.keys().hasOnly(['background', 'stroke'])
+        && isString(data.color.background, 1, 20) && isString(data.color.stroke, 1, 20)
+        && isValidPointer(data.pointer)
+        && data.button in ['up', 'down']
+        && data.selectedIds is list && data.selectedIds.size() <= 1000
+        && isTime(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Account data: only the signed-in owner, nobody else.
+    // ===============================================================
+
+    match /users/{userId}/drawings/{drawingId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidDrawing(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      match /parts/{partId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isPart(request.resource.data);
+      }
+    }
+
+    match /users/{userId}/files/{fileId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidAccountFile(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      match /parts/{partId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isPart(request.resource.data);
+      }
+    }
+
+    // ===============================================================
+    // Live collaboration rooms
+    // ===============================================================
+
+    match /rooms/{roomId} {
+      // Only a direct get: room ids are secret, so rooms can't be listed.
+      allow get: if canJoinRoomData(resource.data);
+      allow list: if false;
+
+      allow create: if isAuthenticated()
+        && roomId.matches('^[0-9a-f]{32}$')
+        && isValidRoom(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid;
+
+      // The owner may rename and change who's invited; nothing else, and only the owner.
+      allow update: if isAuthenticated()
+        && resource.data.ownerUid == request.auth.uid
+        && isValidRoom(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'linkEnabled', 'allowedEmails']);
+
+      allow delete: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+
+      // Shapes: anyone in the room draws; only the owner clears them when ending the room.
+      match /elements/{elementId} {
+        allow read: if canJoin(roomId);
+        allow create, update: if canJoin(roomId) && isValidElement(request.resource.data);
+        allow delete: if isRoomOwner(roomId);
+      }
+
+      // Images never change once added (their id is a hash of the content).
+      match /files/{fileId} {
+        allow read: if canJoin(roomId);
+        allow create: if canJoin(roomId) && isValidRoomFile(request.resource.data);
+        allow delete: if isRoomOwner(roomId);
+
+        match /parts/{partId} {
+          allow read: if canJoin(roomId);
+          allow create: if canJoin(roomId) && isPart(request.resource.data);
+          allow delete: if isRoomOwner(roomId);
+        }
+      }
+
+      // Each person writes only their own cursor.
+      match /presence/{userId} {
+        allow read: if canJoin(roomId);
+        allow create, update: if isOwner(userId) && canJoin(roomId) && isValidPresence(request.resource.data);
+        allow delete: if isOwner(userId) || isRoomOwner(roomId);
+      }
+    }
+  }
+}

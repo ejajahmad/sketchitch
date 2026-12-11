@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { CloudSyncStarter } from "@/components/account/CloudSyncStarter";
 import { FolderSyncStarter } from "@/components/ui/FolderSyncStarter";
 import { GoogleTagManager } from "@/components/ui/GoogleTagManager";
 import { ServiceWorkerRegistration } from "@/components/ui/ServiceWorkerRegistration";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <FolderSyncStarter />
+        <CloudSyncStarter />
         <ServiceWorkerRegistration />
         {/* It reads the URL, which a prerendered page only knows in the browser. */}
         <Suspense fallback={null}>

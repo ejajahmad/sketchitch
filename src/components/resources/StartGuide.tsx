@@ -17,7 +17,7 @@ const STEPS: Step[] = [
         account to make, and the drawing saves itself as you work.
       </p>
     ),
-    tip: <>Your drawings are kept in this browser, on this device. Nothing is uploaded.</>,
+    tip: <>Your drawings are kept in this browser, on this device. Nothing is uploaded unless you sign in to sync.</>,
   },
   {
     title: "Draw your first shapes",

@@ -10,7 +10,7 @@ export const SITE_URL = "https://sketchitch.space";
 
 export const HOME_TITLE = `${APP_NAME}: free online whiteboard for hand-drawn diagrams`;
 export const HOME_DESCRIPTION =
-  "Sketch diagrams, mind maps and slides in a hand-drawn style. Free, no sign-up, works offline, and your drawings stay on your device.";
+  "Sketch diagrams, mind maps and slides in a hand-drawn style. Free, no sign-up, works offline, with optional sync and live collaboration.";
 
 interface PublicPage {
   path: string;

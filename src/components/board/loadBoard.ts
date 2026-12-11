@@ -8,6 +8,8 @@ import { getTheme } from "@/lib/theme";
 export type LoadedBoard = {
   sceneId: string;
   name: string;
+  /** The live collaboration room this drawing is linked to, if any. */
+  roomId: string | null;
   initialData: ExcalidrawInitialDataState;
 };
 
@@ -23,6 +25,7 @@ export async function loadBoard(sceneId: string): Promise<LoadedBoard | null> {
   return {
     sceneId,
     name: scene.name,
+    roomId: scene.roomId ?? null,
     initialData: {
       elements: scene.elements,
       appState: { ...scene.appState, name: scene.name, theme: getTheme() },

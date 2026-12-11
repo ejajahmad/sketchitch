@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { useCloseOnOutsideOrEscape } from "@/components/ui/useCloseOnOutsideOrEscape";
 import { RESOURCE_LINKS } from "./resources";
 import styles from "./SiteNav.module.css";
 
@@ -48,27 +49,4 @@ export function ResourcesMenu() {
       )}
     </div>
   );
-}
-
-/** Closes the menu when the user clicks elsewhere or presses Escape. */
-function useCloseOnOutsideOrEscape(
-  open: boolean,
-  wrapperRef: React.RefObject<HTMLDivElement | null>,
-  setOpen: (open: boolean) => void,
-) {
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, wrapperRef, setOpen]);
 }

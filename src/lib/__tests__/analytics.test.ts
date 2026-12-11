@@ -1,26 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { shouldLoadTagManager, tagManagerSnippet } from "../analytics";
+import { shouldLoadAnalytics, tagManagerSnippet } from "../analytics";
 
-describe("shouldLoadTagManager", () => {
+describe("shouldLoadAnalytics", () => {
   it("loads on public and app pages in production", () => {
     for (const path of ["/", "/docs", "/app", "/drawings"]) {
-      expect(shouldLoadTagManager(path, "production")).toBe(true);
+      expect(shouldLoadAnalytics(path, "production")).toBe(true);
     }
   });
 
   it("never loads on the shared viewer, whose URL holds the drawing", () => {
-    expect(shouldLoadTagManager("/view", "production")).toBe(false);
-    expect(shouldLoadTagManager("/view/anything", "production")).toBe(false);
+    expect(shouldLoadAnalytics("/view", "production")).toBe(false);
+    expect(shouldLoadAnalytics("/view/anything", "production")).toBe(false);
+  });
+
+  it("never loads on invite links or sign-in links, which hold a secret", () => {
+    expect(shouldLoadAnalytics("/join", "production")).toBe(false);
+    expect(shouldLoadAnalytics("/signin/finish", "production")).toBe(false);
   });
 
   it("doesn't confuse a page that only starts with the same letters", () => {
-    expect(shouldLoadTagManager("/viewer-guide", "production")).toBe(true);
+    expect(shouldLoadAnalytics("/viewer-guide", "production")).toBe(true);
   });
 
   it("stays off outside production and when the path is unknown", () => {
-    expect(shouldLoadTagManager("/", "development")).toBe(false);
-    expect(shouldLoadTagManager("/", undefined)).toBe(false);
-    expect(shouldLoadTagManager(null, "production")).toBe(false);
+    expect(shouldLoadAnalytics("/", "development")).toBe(false);
+    expect(shouldLoadAnalytics("/", undefined)).toBe(false);
+    expect(shouldLoadAnalytics(null, "production")).toBe(false);
   });
 });
 
