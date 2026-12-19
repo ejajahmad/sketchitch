@@ -2,13 +2,12 @@
 // descriptions, canonical URLs, the sitemap list and structured data.
 
 import type { Metadata, MetadataRoute } from "next";
-import { APP_NAME, AUTHOR_NAME, AUTHOR_URL, REPO_URL } from "./config";
+import { APP_NAME, AUTHOR_NAME, AUTHOR_URL, REPO_URL, SITE_URL } from "./config";
 import { HOME_FAQ, type FaqItem } from "./faq";
 import { ALL_GUIDES } from "./guides";
 import { routes } from "./routes";
 
-/** The public address. Canonical links and the sitemap always point here, even from preview deploys. */
-export const SITE_URL = "https://sketchitch.space";
+export { SITE_URL };
 
 export const HOME_TITLE = `${APP_NAME}: free online whiteboard for hand-drawn diagrams`;
 export const HOME_DESCRIPTION =
@@ -44,6 +43,14 @@ const SITE_PAGES: readonly PublicPage[] = [
     lastModified: "2026-12-19",
   },
   {
+    path: routes.templates,
+    title: "Free diagram templates",
+    description:
+      "Free templates for flowcharts, mind maps, org charts, retros, SWOT, Venn, fishbone and Gantt charts. Open any of them in your browser.",
+    priority: 0.8,
+    lastModified: "2026-12-19",
+  },
+  {
     path: routes.docs,
     title: "Documentation",
     description:
@@ -58,9 +65,9 @@ const GUIDE_PAGES: readonly PublicPage[] = ALL_GUIDES.map((guide) => ({
   path: guide.path,
   title: guide.title,
   description: guide.description,
-  priority: guide.kind === "use-case" ? 0.7 : 0.6,
+  priority: guide.kind === "comparison" ? 0.6 : 0.7,
   lastModified: guide.lastModified,
-  parent: guide.kind === "use-case" ? routes.useCases : undefined,
+  parent: guide.kind === "use-case" ? routes.useCases : guide.kind === "template" ? routes.templates : undefined,
 }));
 
 /** Pages worth finding in search. App pages hold private drawings and stay out. */

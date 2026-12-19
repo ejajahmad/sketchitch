@@ -24,6 +24,8 @@ type ShapeOptions = {
   /** Extra data kept on the element (e.g. mind-map parent). */
   customData?: Record<string, unknown>;
   align?: "left" | "center";
+  /** 0–100; lets overlapping shapes (like a Venn diagram) show through. */
+  opacity?: number;
 };
 
 type ShapeType = "rectangle" | "ellipse" | "diamond";
@@ -52,6 +54,7 @@ export function shape(
     roughness: 1,
     roundness: type === "rectangle" ? { type: 3 } : null,
     customData: options.customData,
+    ...(options.opacity !== undefined ? { opacity: options.opacity } : {}),
     ...(text
       ? {
           label: {

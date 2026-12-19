@@ -1,0 +1,22 @@
+/* Templates are drawn in light colours, so the picture always sits on white. */
+.figure {
+  margin: 0;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: 4px 5px 0 var(--cloud-edge);
+}
+
+.drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+}
+
+.caption {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: #5c6370;
+}

@@ -156,12 +156,20 @@ describe("share links", () => {
   it("escapes the title in embed code", () => {
     expect(embedCode("https://x.test/view", 'A "quote" <b>')).toContain('title="A &#34;quote&#34; &#60;b&#62;"');
   });
+
+  it("credits the site with a link outside the iframe", () => {
+    const code = embedCode("https://x.test/view", "Plan");
+    const [iframe, credit] = code.split("</iframe>");
+    expect(iframe).not.toContain("Made with");
+    expect(credit).toContain('<a href="https://sketchitch.space">Made with sketchitch.space</a>');
+  });
 });
 
 describe("single-file viewer", () => {
   it("embeds the drawing and escapes the title", () => {
     const html = buildViewerHtml({ title: "<script>alert(1)</script>", svg: "<svg></svg>", background: "#fafafa" });
     expect(html).toContain("<svg></svg>");
+    expect(html).toContain('href="https://sketchitch.space"');
     expect(html).not.toContain("<title><script>");
     expect(html).toContain("background: #fafafa");
   });

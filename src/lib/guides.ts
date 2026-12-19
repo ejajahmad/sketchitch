@@ -4,6 +4,7 @@
 
 import type { FaqItem } from "./faq";
 import { routes } from "./routes";
+import { TEMPLATE_GUIDES } from "./templateGuides";
 
 export interface GuideSection {
   heading: string;
@@ -16,7 +17,7 @@ export interface GuideStep {
   text: string;
 }
 
-export type GuideKind = "use-case" | "mermaid" | "comparison";
+export type GuideKind = "use-case" | "mermaid" | "comparison" | "template" | "mermaid-editor" | "landing";
 
 export interface Guide {
   path: string;
@@ -30,6 +31,10 @@ export interface Guide {
   lead: string;
   /** The button opens a new drawing from this template, or a blank canvas without one. */
   templateId?: string;
+  /** Shows a hand-drawn picture of this template under the header. */
+  previewTemplateId?: string;
+  /** Shows the Mermaid editor, starting from this example (see lib/mermaid.ts). */
+  mermaidExampleId?: string;
   ctaLabel: string;
   sections: GuideSection[];
   steps?: GuideStep[];
@@ -82,7 +87,7 @@ export const USE_CASE_GUIDES: readonly Guide[] = [
       },
     ],
     steps: [
-      { title: "Open the mind map template", text: "It opens with a central idea and Mind-map mode already on." },
+      { title: "Open the mind map template", text: "It opens with a central idea and branches, ready to grow with Tab and Enter." },
       { title: "Type your central idea", text: "Double-click the middle shape and write the topic you're exploring." },
       { title: "Grow it with Tab and Enter", text: "Tab adds a child idea, Enter adds a sibling. Keep typing; the layout follows." },
       { title: "Share or present it", text: "Send a read-only link, export an image, or draw frames and present it." },
@@ -297,7 +302,7 @@ export const USE_CASE_GUIDES: readonly Guide[] = [
     kind: "use-case",
     title: "Free retrospective board",
     description:
-      "Run team retros on a free online retro board: what went well, what to improve and actions, on sticky notes everyone can see and edit live.",
+      "Run team retros on a free online retro board: what went well, what to improve, ideas and actions, on sticky notes everyone can edit live.",
     eyebrow: "Retros",
     heading: "Free retrospective board for team retros",
     lead: "Collect what went well, what didn't and what to try next on sticky notes the whole team can see, then leave with clear actions.",
@@ -307,11 +312,11 @@ export const USE_CASE_GUIDES: readonly Guide[] = [
       {
         heading: "A retro board without the setup",
         paragraphs: [
-          "The retro template opens with three columns: what went well, what to improve, and actions. Everyone adds sticky notes, then you group similar notes together and agree on what to change before the next sprint.",
+          "The retro template opens with four columns: went well, to improve, ideas, and actions. Everyone adds sticky notes, then you group similar notes together and agree on what to change before the next sprint.",
           "Start live collaboration from the Share menu and the whole team can add notes at the same time, seeing each other's cursors as they go. Or run it on a shared screen and send a link to the finished board afterwards.",
         ],
         list: [
-          "Three-column retro template ready to use",
+          "Four-column retro template ready to use",
           "Live collaboration with cursors, for remote teams",
           "Free, with no limit on boards",
           "Kanban, SWOT and user journey templates for follow-up work",
@@ -325,7 +330,7 @@ export const USE_CASE_GUIDES: readonly Guide[] = [
       },
     ],
     steps: [
-      { title: "Open the retro template", text: "Three columns: went well, to improve and actions." },
+      { title: "Open the retro template", text: "Four columns: went well, to improve, ideas and actions." },
       { title: "Invite the team", text: "Start live collaboration from Share, or present from a shared screen." },
       { title: "Add and group notes", text: "Everyone adds sticky notes, then group similar ones together." },
       { title: "Agree on actions", text: "Write clear next steps in the actions column and share the board." },
@@ -594,7 +599,264 @@ export const COMPARISON_GUIDES: readonly Guide[] = [
   },
 ];
 
-export const ALL_GUIDES: readonly Guide[] = [...USE_CASE_GUIDES, MERMAID_GUIDE, ...COMPARISON_GUIDES];
+function mermaidEditorGuide(input: {
+  path: string;
+  exampleId: string;
+  title: string;
+  description: string;
+  heading: string;
+  lead: string;
+  about: string[];
+  syntax: string[];
+  faq: FaqItem[];
+  related: string[];
+}): Guide {
+  return {
+    path: input.path,
+    kind: "mermaid-editor",
+    title: input.title,
+    description: input.description,
+    eyebrow: "Mermaid live editor",
+    heading: input.heading,
+    lead: input.lead,
+    mermaidExampleId: input.exampleId,
+    ctaLabel: "Open a blank canvas",
+    sections: [
+      { heading: "How it works", paragraphs: input.about },
+      { heading: "Syntax cheat sheet", paragraphs: [], list: input.syntax },
+      {
+        heading: "Why edit Mermaid here",
+        paragraphs: [
+          "Most Mermaid editors stop at a picture. Here you can switch the preview to a hand-drawn style, download SVG or PNG, copy a link that carries your code, or open the diagram on the whiteboard to move boxes, add notes and present it.",
+          "Everything runs in your browser. Your code isn't uploaded anywhere, and a shared link keeps the code inside the link itself.",
+        ],
+      },
+    ],
+    faq: [
+      ...input.faq,
+      {
+        question: "Is this Mermaid editor free?",
+        answer: "Yes. It's free, with no sign-up, and the whole app is open source under the MIT license.",
+      },
+      {
+        question: "Is my code uploaded anywhere?",
+        answer:
+          "No. Diagrams are drawn in your browser. If you copy a link, the code travels inside the link after the #, which browsers never send to a server.",
+      },
+    ],
+    related: input.related,
+    lastModified: UPDATED,
+  };
+}
+
+export const MERMAID_EDITOR_GUIDES: readonly Guide[] = [
+  mermaidEditorGuide({
+    path: routes.mermaidLiveEditor,
+    exampleId: "flowchart",
+    title: "Mermaid live editor",
+    description:
+      "Free Mermaid live editor: write Mermaid code and see the diagram update as you type, in classic or hand-drawn style. Export SVG or PNG.",
+    heading: "Mermaid live editor",
+    lead: "Write Mermaid code on the left and watch the diagram draw itself on the right, in the classic style or by hand. Export it, share a link, or keep editing it on a whiteboard.",
+    about: [
+      "Type or paste Mermaid code and the preview updates as soon as you pause. Pick an example to start from: flowchart, sequence, class, entity-relationship or Gantt.",
+      "If the code has a mistake, the editor tells you which line to check instead of showing a blank space.",
+    ],
+    syntax: [
+      "flowchart TD starts a top-down flowchart; use LR for left to right.",
+      "A[Text] is a box, B{Text} a decision, C([Text]) a rounded start or end.",
+      "A --> B draws an arrow; A -->|label| B adds a label to it.",
+      "%% starts a comment line.",
+    ],
+    faq: [
+      {
+        question: "Which Mermaid diagrams does the editor support?",
+        answer:
+          "All of them, including flowcharts, sequence, class, state, entity-relationship, Gantt, pie and mind map diagrams. Flowcharts, sequence and class diagrams can also become editable hand-drawn shapes.",
+      },
+    ],
+    related: [routes.mermaidToExcalidraw, routes.mermaidEditorFor("sequence-diagram"), routes.mermaidEditorFor("er-diagram")],
+  }),
+  mermaidEditorGuide({
+    path: routes.mermaidEditorFor("sequence-diagram"),
+    exampleId: "sequence",
+    title: "Mermaid sequence diagram editor",
+    description:
+      "Write Mermaid sequence diagrams online and see them update live. Messages, replies and participants, exported as SVG or PNG, free.",
+    heading: "Mermaid sequence diagram editor",
+    lead: "Show how people and systems talk to each other, message by message. Write the steps as Mermaid code and the diagram draws itself.",
+    about: [
+      "A sequence diagram lists participants across the top and the messages between them from top to bottom, so you can follow a request from start to finish.",
+      "Start from the example, a payment flow between a user, an app and an API, and change the participants and messages to match your system.",
+    ],
+    syntax: [
+      "sequenceDiagram starts the diagram.",
+      "participant API declares a participant (optional, but sets the order).",
+      "A->>B: Text is a message; A-->>B: Text is a reply (dashed).",
+      "Note over A,B: Text adds a note across participants.",
+      "loop, alt and opt blocks group messages, ending with end.",
+    ],
+    faq: [
+      {
+        question: "Can I turn a sequence diagram into editable shapes?",
+        answer:
+          "Yes. Click Edit on canvas and it opens on the whiteboard as hand-drawn shapes and arrows you can move, restyle and annotate.",
+      },
+    ],
+    related: [routes.mermaidLiveEditor, routes.mermaidEditorFor("class-diagram"), routes.useCase("architecture-diagram-tool")],
+  }),
+  mermaidEditorGuide({
+    path: routes.mermaidEditorFor("er-diagram"),
+    exampleId: "er",
+    title: "ER diagram tool (Mermaid)",
+    description:
+      "Free online ER diagram tool: write entity-relationship diagrams in Mermaid and see tables and relationships update live. Export SVG or PNG.",
+    heading: "ER diagram tool with live Mermaid preview",
+    lead: "Describe your tables and how they relate in a few lines of Mermaid, and get an entity-relationship diagram you can export or share.",
+    about: [
+      "An entity-relationship diagram shows the tables in a database, their columns and how they connect: one customer has many orders, each order has many items.",
+      "Writing it as code keeps it easy to change and easy to keep in version control. Start from the example and rename the entities.",
+    ],
+    syntax: [
+      "erDiagram starts the diagram.",
+      "CUSTOMER ||--o{ ORDER : places means one customer places zero or more orders.",
+      "|| is exactly one, |o is zero or one, }o is zero or more, }| is one or more.",
+      "Add columns in braces: CUSTOMER { string name  int id PK }.",
+    ],
+    faq: [
+      {
+        question: "Can I edit the ER diagram by hand?",
+        answer:
+          "ER diagrams are added to the whiteboard as a picture you can place, annotate and present. To change the tables, edit the code and insert it again.",
+      },
+    ],
+    related: [routes.mermaidLiveEditor, routes.mermaidEditorFor("class-diagram"), routes.useCase("architecture-diagram-tool")],
+  }),
+  mermaidEditorGuide({
+    path: routes.mermaidEditorFor("class-diagram"),
+    exampleId: "class",
+    title: "Mermaid class diagram editor",
+    description:
+      "Write UML class diagrams in Mermaid and preview them live: classes, fields, methods and relationships. Free, with SVG and PNG export.",
+    heading: "Mermaid class diagram editor",
+    lead: "Sketch the classes in your code, their fields and methods, and how they relate, using a few lines of Mermaid.",
+    about: [
+      "A class diagram is a UML diagram of the types in a program: what each class holds, what it can do and how classes depend on each other.",
+      "Start from the example and add your own classes. Class diagrams can also become editable hand-drawn shapes on the whiteboard.",
+    ],
+    syntax: [
+      "classDiagram starts the diagram.",
+      "class Name { +String field  +method() } declares a class.",
+      "A <|-- B means B inherits from A; A --> B is an association.",
+      "Add numbers in quotes for multiplicity: A \"1\" --> \"*\" B.",
+    ],
+    faq: [
+      {
+        question: "Can I turn the class diagram into editable shapes?",
+        answer: "Yes. Click Edit on canvas and each class becomes shapes you can move, restyle and annotate.",
+      },
+    ],
+    related: [routes.mermaidLiveEditor, routes.mermaidEditorFor("sequence-diagram"), routes.mermaidEditorFor("er-diagram")],
+  }),
+  mermaidEditorGuide({
+    path: routes.mermaidEditorFor("gantt-chart"),
+    exampleId: "gantt",
+    title: "Mermaid Gantt chart editor",
+    description:
+      "Write Gantt charts as Mermaid code and preview them live: tasks, sections, dates and durations. Free online, with SVG and PNG export.",
+    heading: "Mermaid Gantt chart editor",
+    lead: "Plan a project timeline in plain text: list tasks with dates or durations and the Gantt chart draws itself.",
+    about: [
+      "Mermaid Gantt charts turn a list of tasks into bars on a timeline. Tasks can start on a date or after another task, so the chart updates when you change a duration.",
+      "Prefer to draw the bars yourself? The hand-drawn Gantt chart template is a quicker fit for planning conversations.",
+    ],
+    syntax: [
+      "gantt starts the chart; dateFormat YYYY-MM-DD sets how dates are written.",
+      "section Name groups tasks.",
+      "Task name :a1, 2026-01-05, 7d starts on a date and lasts 7 days.",
+      "Next task :after a1, 5d starts when task a1 ends.",
+    ],
+    faq: [
+      {
+        question: "Can I edit the Gantt chart on the whiteboard?",
+        answer:
+          "Mermaid Gantt charts are added to the whiteboard as a picture. For bars you can drag, start from the Gantt chart template instead.",
+      },
+    ],
+    related: [routes.template("gantt-chart"), routes.mermaidLiveEditor, routes.template("kanban-board")],
+  }),
+];
+
+export const DRAWING_BOARD_GUIDE: Guide = {
+  path: routes.onlineDrawingBoard,
+  kind: "landing",
+  title: "Online drawing board",
+  description:
+    "A free online drawing board that opens instantly: sketch, doodle and draw diagrams in your browser. No sign-up, works offline.",
+  eyebrow: "Drawing board",
+  heading: "Free online drawing board",
+  lead: "A blank board that opens instantly in your browser. Sketch, doodle, write and draw diagrams with a mouse, a trackpad, a pen or a finger.",
+  ctaLabel: "Open the drawing board",
+  sections: [
+    {
+      heading: "Just start drawing",
+      paragraphs: [
+        "There's nothing to sign up for and nothing to install. The board opens straight away and never runs out of room: scroll to move around and pinch or hold Ctrl to zoom.",
+        "Draw freehand with P, or use shapes, arrows and text when you want things neat. Everything you draw saves itself as you go.",
+      ],
+      list: [
+        "Freehand pen, shapes, arrows, lines and text",
+        "Colours, fills and stroke styles",
+        "Images you can drop or paste and draw over",
+        "Works with a mouse, a trackpad, a pen or touch",
+      ],
+    },
+    {
+      heading: "More than a scratchpad",
+      paragraphs: [
+        "When a doodle turns into an idea, the same board grows with it. Start from templates for flowcharts, mind maps and kanban boards, present frames as slides, or invite others to draw with you live.",
+      ],
+    },
+    {
+      heading: "Your drawings stay yours",
+      paragraphs: [
+        "Without an account, drawings are kept in your browser on your device, and the board works offline once installed. Export PNG or SVG images, or save a file you can open again later.",
+      ],
+    },
+  ],
+  steps: [
+    { title: "Open the board", text: "A blank canvas opens straight away." },
+    { title: "Pick a tool", text: "P for the pen, R for rectangles, A for arrows, T for text, E for the eraser." },
+    { title: "Draw", text: "Drag to draw. Hold Space and drag to move around, or pinch to zoom." },
+    { title: "Save or share", text: "It saves itself. Export an image or share a read-only link when you're done." },
+  ],
+  faq: [
+    {
+      question: "Is the drawing board free?",
+      answer: "Yes. It's free, with no sign-up and no limit on drawings.",
+    },
+    {
+      question: "Can I draw with a stylus or on a tablet?",
+      answer: "Yes. It works with pens and touch screens as well as a mouse or trackpad.",
+    },
+    {
+      question: "Can I draw with friends?",
+      answer:
+        "Yes. Start live collaboration from Share. Everyone signs in and sees each other's drawing and cursors as they happen.",
+    },
+  ],
+  related: [routes.template("mind-map"), routes.useCase("mind-map-maker"), routes.miroAlternative],
+  lastModified: UPDATED,
+};
+
+export const ALL_GUIDES: readonly Guide[] = [
+  ...USE_CASE_GUIDES,
+  MERMAID_GUIDE,
+  ...COMPARISON_GUIDES,
+  ...TEMPLATE_GUIDES,
+  ...MERMAID_EDITOR_GUIDES,
+  DRAWING_BOARD_GUIDE,
+];
 
 export function findGuide(path: string): Guide | undefined {
   return ALL_GUIDES.find((guide) => guide.path === path);

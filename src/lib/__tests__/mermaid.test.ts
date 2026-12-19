@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  EDITOR_EXAMPLES,
   MERMAID_EXAMPLES,
   diagramKeyword,
   extractMermaid,
@@ -87,6 +88,13 @@ describe("friendlyMermaidError", () => {
 });
 
 describe("examples", () => {
+  it("gives the editor every example, each recognised as Mermaid", () => {
+    const ids = EDITOR_EXAMPLES.map((example) => example.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(expect.arrayContaining(["flowchart", "sequence", "class", "er", "gantt"]));
+    for (const example of EDITOR_EXAMPLES) expect(extractMermaid(example.code)).toBe(example.code);
+  });
+
   it("are all editable Mermaid with unique ids", () => {
     const ids = MERMAID_EXAMPLES.map((example) => example.id);
     expect(new Set(ids).size).toBe(ids.length);

@@ -46,6 +46,43 @@ export const MERMAID_EXAMPLES: readonly MermaidExample[] = [
   },
 ];
 
+/** The editor page also shows types that are added as a picture rather than shapes. */
+export const EDITOR_EXAMPLES: readonly MermaidExample[] = [
+  ...MERMAID_EXAMPLES,
+  {
+    id: "er",
+    name: "ER",
+    code: `erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ LINE_ITEM : contains
+  PRODUCT ||--o{ LINE_ITEM : "is in"
+  CUSTOMER {
+    int id PK
+    string name
+    string email
+  }
+  ORDER {
+    int id PK
+    int customer_id FK
+    date placed_on
+  }`,
+  },
+  {
+    id: "gantt",
+    name: "Gantt",
+    code: `gantt
+  title Website launch
+  dateFormat YYYY-MM-DD
+  section Plan
+  Research      :a1, 2026-01-05, 7d
+  Design        :a2, after a1, 10d
+  section Build
+  Build pages   :a3, after a2, 14d
+  Test          :a4, after a3, 5d
+  Launch        :milestone, after a4, 0d`,
+  },
+];
+
 // Every diagram type Mermaid knows. Flowcharts, sequence and class diagrams
 // become editable shapes; the rest are added as a picture.
 const DIAGRAM_KEYWORDS = [

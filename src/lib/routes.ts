@@ -17,6 +17,13 @@ export const routes = {
   /** One page per use case, each aimed at what people search for. */
   useCase: (slug: string) => `/use-cases/${slug}`,
   mermaidToExcalidraw: "/mermaid-to-excalidraw",
+  /** Template gallery: a page per template. */
+  templates: "/templates",
+  template: (slug: string) => `/templates/${slug}`,
+  /** Public Mermaid editor, with a page per diagram type. */
+  mermaidLiveEditor: "/mermaid-live-editor",
+  mermaidEditorFor: (slug: string) => `/mermaid-live-editor/${slug}`,
+  onlineDrawingBoard: "/online-drawing-board",
   excalidrawAlternative: "/excalidraw-alternative",
   miroAlternative: "/miro-alternative",
   drawioAlternative: "/drawio-alternative",

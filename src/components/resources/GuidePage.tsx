@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { MermaidEditor } from "@/components/mermaid/MermaidEditor";
 import { JsonLd } from "@/components/site/JsonLd";
+import { TemplatePreview } from "@/components/templates/TemplatePreview";
 import { ResourcePage } from "@/components/site/ResourcePage";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { findGuide, type Guide } from "@/lib/guides";
+import { EDITOR_EXAMPLES } from "@/lib/mermaid";
 import { routes } from "@/lib/routes";
 import { faqJsonLd } from "@/lib/seo";
 import styles from "./resources.module.css";
@@ -23,8 +26,26 @@ export function GuidePage({ guide }: { guide: Guide }) {
   return (
     <PageTransition>
       <JsonLd data={faqJsonLd(guide.faq)} />
-      <ResourcePage path={guide.path} eyebrow={guide.eyebrow} title={guide.heading} lead={guide.lead} action={cta}>
+      <ResourcePage
+        path={guide.path}
+        eyebrow={guide.eyebrow}
+        title={guide.heading}
+        lead={guide.lead}
+        action={guide.mermaidExampleId ? undefined : cta}
+      >
+        {guide.mermaidExampleId && (
+          <MermaidEditor
+            examples={EDITOR_EXAMPLES}
+            initialExampleId={guide.mermaidExampleId}
+          />
+        )}
         <div className={styles.guide}>
+          {guide.previewTemplateId && (
+            <TemplatePreview
+              templateId={guide.previewTemplateId}
+              caption="Opens exactly like this, ready to edit."
+            />
+          )}
           {guide.sections.map((section) => (
             <section key={section.heading} className={styles.card}>
               <h2>{section.heading}</h2>

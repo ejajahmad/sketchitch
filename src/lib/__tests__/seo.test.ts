@@ -20,6 +20,7 @@ describe("sitemap", () => {
       `${SITE_URL}/`,
       `${SITE_URL}/start`,
       `${SITE_URL}/use-cases`,
+      `${SITE_URL}/templates`,
       `${SITE_URL}/docs`,
       `${SITE_URL}/use-cases/mind-map-maker`,
       `${SITE_URL}/use-cases/flowchart-maker`,
@@ -30,6 +31,26 @@ describe("sitemap", () => {
       `${SITE_URL}/excalidraw-alternative`,
       `${SITE_URL}/miro-alternative`,
       `${SITE_URL}/drawio-alternative`,
+      ...[
+        "flowchart",
+        "mind-map",
+        "org-chart",
+        "kanban-board",
+        "retrospective",
+        "swot-analysis",
+        "user-journey-map",
+        "wireframe",
+        "architecture-diagram",
+        "venn-diagram",
+        "fishbone-diagram",
+        "concept-map",
+        "gantt-chart",
+      ].map((slug) => `${SITE_URL}/templates/${slug}`),
+      `${SITE_URL}/mermaid-live-editor`,
+      ...["sequence-diagram", "er-diagram", "class-diagram", "gantt-chart"].map(
+        (slug) => `${SITE_URL}/mermaid-live-editor/${slug}`,
+      ),
+      `${SITE_URL}/online-drawing-board`,
     ]);
   });
 

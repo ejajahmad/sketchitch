@@ -1,0 +1,205 @@
+/* The public Mermaid editor: a white card on the sky, code beside a live preview. */
+
+.slot {
+  min-height: 620px;
+  margin-bottom: 32px;
+}
+
+.editor {
+  color: var(--foreground);
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 4px 5px 0 var(--cloud-edge);
+  padding: 20px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.examples,
+.views {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 13px;
+  transition:
+    background-color var(--fast) ease,
+    border-color var(--fast) ease;
+}
+
+.chip:hover {
+  background: var(--hover);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.paneLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.code,
+.preview {
+  height: 480px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.code {
+  resize: vertical;
+  padding: 12px 14px;
+  font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--foreground);
+  background: var(--background);
+  tab-size: 2;
+}
+
+.code:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Always white, like the canvas the diagram lands on. */
+.preview {
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 16px;
+}
+
+.preview svg {
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+}
+
+.hint,
+.error {
+  max-width: 28em;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hint {
+  color: #6b7280;
+}
+
+.error {
+  color: #c92a2a;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+.note {
+  flex: 1;
+  min-width: 14em;
+  margin-left: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.fallback {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--foreground);
+  font: 13px/1.6 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 760px) {
+  .slot {
+    min-height: 0;
+  }
+
+  .panes {
+    grid-template-columns: 1fr;
+  }
+
+  .code,
+  .preview {
+    height: 260px;
+  }
+}

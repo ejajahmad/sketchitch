@@ -1,6 +1,7 @@
 // Browser-only: turns a template into real editor elements.
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import { bindArrows } from "../diagram/elements";
+import { loadFontsFor } from "../editorFonts";
 import { createId } from "../ids";
 import type { Template } from "./index";
 import { splitArrowLinks, withUniqueIds } from "./uniqueIds";
@@ -9,18 +10,15 @@ export async function templateElements(
   template: Template,
   { loadFonts = true }: { loadFonts?: boolean } = {},
 ): Promise<ExcalidrawElement[]> {
-  const { convertToExcalidrawElements, exportToCanvas } = await import("@excalidraw/excalidraw");
+  const { convertToExcalidrawElements } = await import("@excalidraw/excalidraw");
   const { skeletons, links } = splitArrowLinks(withUniqueIds(template.build(), createId().slice(0, 8)));
   // The converter can only connect arrows when it makes up new ids, which
   // would break mind-map parent links, so arrows are connected here instead.
   const convert = () => convertToExcalidrawElements(skeletons, { regenerateIds: false });
   let elements = convert();
   if (loadFonts) {
-    // Text is sized by measuring it in the hand-drawn font. Outside the editor
-    // (or before it has drawn any text) that font isn't loaded yet, so labels
-    // would get the fallback font's widths and stay clipped for good. Exporting
-    // makes Excalidraw load exactly the glyphs these labels use; then measure again.
-    await exportToCanvas({ elements, files: null, getDimensions: () => ({ width: 1, height: 1, scale: 1 }) });
+    // Labels are sized in the hand-drawn font, so load it and measure again.
+    await loadFontsFor(elements);
     elements = convert();
   }
   return bindArrows(elements, links);

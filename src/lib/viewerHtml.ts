@@ -1,6 +1,8 @@
 // A single .html file that shows a drawing with pan and zoom, and works
 // offline in any browser without installing anything.
 
+import { APP_NAME, SITE_URL } from "./config";
+
 type ViewerInput = { title: string; svg: string; background: string };
 
 export function buildViewerHtml({ title, svg, background }: ViewerInput): string {
@@ -21,6 +23,8 @@ export function buildViewerHtml({ title, svg, background }: ViewerInput): string
   #bar { position: fixed; left: 12px; bottom: 12px; display: flex; gap: 6px; align-items: center; padding: 6px; border-radius: 10px; background: rgba(255,255,255,.92); box-shadow: 0 2px 10px rgba(0,0,0,.15); font-size: 13px; color: #333; }
   #bar button { border: 1px solid #ddd; background: #fff; border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
   #bar span { padding: 0 6px; min-width: 42px; text-align: center; }
+  #bar a { padding: 0 6px; color: #4a5bd4; text-decoration: none; white-space: nowrap; }
+  #bar a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -29,6 +33,7 @@ export function buildViewerHtml({ title, svg, background }: ViewerInput): string
   <button id="out" aria-label="Zoom out">−</button><span id="level">100%</span><button id="in" aria-label="Zoom in">+</button>
   <button id="fit">Fit</button>
   <span>${safeTitle}</span>
+  <a href="${SITE_URL}" target="_blank" rel="noopener">Made with ${APP_NAME}</a>
 </div>
 <script>
 ${VIEWER_SCRIPT}

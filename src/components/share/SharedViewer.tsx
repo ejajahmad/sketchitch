@@ -34,10 +34,15 @@ export function SharedViewer() {
     <div className={styles.page}>
       {embed ? (
         <a className={styles.embedLink} href={`${routes.view}${hash}`} target="_blank" rel="noopener">
-          Open in {APP_NAME} ↗
+          Made with {APP_NAME} ↗
         </a>
       ) : (
-        <ViewerHeader drawing={drawing} />
+        <>
+          <ViewerHeader drawing={drawing} />
+          <Link href={routes.home} className={styles.embedLink}>
+            Made with {APP_NAME} · Make your own
+          </Link>
+        </>
       )}
       <div className={styles.canvas}>
         <Excalidraw

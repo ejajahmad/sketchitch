@@ -1,0 +1,97 @@
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  color: var(--foreground);
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 4px 5px 0 var(--cloud-edge);
+  padding: 16px;
+  transition:
+    transform var(--medium) var(--ease-out),
+    box-shadow var(--medium) var(--ease-out);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 6px 9px 0 var(--cloud-edge);
+}
+
+/* Templates are drawn in light colours, so pictures always sit on white. */
+.picture {
+  display: grid;
+  place-items: center;
+  height: 190px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+}
+
+.picture span {
+  display: contents;
+}
+
+.picture svg {
+  max-width: 100%;
+  max-height: 166px;
+  width: auto;
+  height: auto;
+}
+
+.card h2 {
+  margin-top: 14px;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.card h2 a {
+  color: inherit;
+}
+
+.card p {
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+.links {
+  margin-top: auto !important;
+  padding-top: 10px;
+  font-weight: 600;
+}
+
+.links a {
+  color: var(--accent);
+}
+
+.more {
+  max-width: 720px;
+  margin: 48px auto 0;
+  text-align: center;
+  color: var(--on-sky);
+}
+
+.more h2 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.more p {
+  margin-top: 10px;
+  line-height: 1.6;
+  color: var(--on-sky-muted);
+}
+
+.more a {
+  color: var(--on-sky);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

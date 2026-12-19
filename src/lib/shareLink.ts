@@ -4,6 +4,7 @@ import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
 import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
 import { fromBase64Url, toBase64Url } from "./base64url";
+import { APP_NAME, SITE_URL } from "./config";
 import { routes } from "./routes";
 
 export type SharedDrawing = {
@@ -62,5 +63,8 @@ export function readShareHash(hash: string): SharedDrawing | null {
 
 export function embedCode(url: string, title: string, size = { width: 800, height: 500 }): string {
   const safeTitle = title.replace(/[&"<>]/g, (char) => `&#${char.charCodeAt(0)};`);
-  return `<iframe src="${url.replace(/"/g, "%22")}" title="${safeTitle}" width="${size.width}" height="${size.height}" style="border:1px solid #ddd;border-radius:8px" loading="lazy"></iframe>`;
+  const iframe = `<iframe src="${url.replace(/"/g, "%22")}" title="${safeTitle}" width="${size.width}" height="${size.height}" style="border:1px solid #ddd;border-radius:8px" loading="lazy"></iframe>`;
+  // A plain link outside the iframe, so the credit is part of the host page.
+  const credit = `<p style="margin:6px 0 0;font:12px/1.4 system-ui,sans-serif"><a href="${SITE_URL}">Made with ${APP_NAME}</a></p>`;
+  return `${iframe}\n${credit}`;
 }

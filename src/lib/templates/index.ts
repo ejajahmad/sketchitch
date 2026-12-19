@@ -14,10 +14,15 @@ export const TEMPLATES: readonly Template[] = [
   { id: "mind-map", name: "Mind map", description: "A central idea with branches. Press Tab to grow it.", build: mindMap },
   { id: "kanban", name: "Kanban board", description: "To do, in progress and done.", build: kanban },
   { id: "user-journey", name: "User journey", description: "Stages against what people do, think and feel.", build: userJourney },
-  { id: "retro", name: "Retro board", description: "What went well, what to improve, and actions.", build: retro },
+  { id: "retro", name: "Retro board", description: "Went well, to improve, ideas and actions.", build: retro },
   { id: "swot", name: "SWOT", description: "Strengths, weaknesses, opportunities, threats.", build: swot },
   { id: "wireframe", name: "Wireframe kit", description: "Browser and phone frames with common UI parts.", build: wireframe },
   { id: "architecture", name: "Architecture diagram", description: "Clients, services, data stores and queues.", build: architecture },
+  { id: "org-chart", name: "Org chart", description: "A leader, three teams and their people.", build: orgChart },
+  { id: "venn", name: "Venn diagram", description: "Three overlapping circles to compare ideas.", build: venn },
+  { id: "fishbone", name: "Fishbone diagram", description: "Causes of a problem, grouped into six categories.", build: fishbone },
+  { id: "concept-map", name: "Concept map", description: "Ideas joined by labelled arrows.", build: conceptMap },
+  { id: "gantt", name: "Gantt chart", description: "Tasks as bars across six weeks.", build: gantt },
 ];
 
 export function getTemplate(id: string): Template | undefined {
@@ -211,4 +216,117 @@ function architecture(): Skeleton[] {
     arrow("e6", "api", "queue"),
     arrow("e7", "queue", "worker"),
   ];
+}
+
+function orgChart(): Skeleton[] {
+  const report = { width: 160, height: 70, gap: 20 };
+  const groupWidth = report.width * 2 + report.gap;
+  const groupGap = 60;
+  const teams = [
+    { name: "Sam\nHead of product", fill: COLORS.blue, people: ["Ana\nDesigner", "Leo\nResearcher"] },
+    { name: "Priya\nHead of engineering", fill: COLORS.green, people: ["Tom\nEngineer", "Mia\nEngineer"] },
+    { name: "Jordan\nHead of sales", fill: COLORS.orange, people: ["Kai\nAccount lead", "Zoe\nPartnerships"] },
+  ];
+  const totalWidth = teams.length * groupWidth + (teams.length - 1) * groupGap;
+  const elements: Skeleton[] = [
+    box("lead", (totalWidth - 220) / 2, 0, 220, 80, "Alex\nChief executive", { fill: COLORS.yellow }),
+  ];
+  teams.forEach((team, t) => {
+    const x0 = t * (groupWidth + groupGap);
+    elements.push(box(`head${t}`, x0 + (groupWidth - 200) / 2, 170, 200, 80, team.name, { fill: team.fill, fontSize: 16 }));
+    elements.push(arrow(`to-head${t}`, "lead", `head${t}`));
+    team.people.forEach((person, p) => {
+      const id = `person${t}-${p}`;
+      elements.push(box(id, x0 + p * (report.width + report.gap), 340, report.width, report.height, person, { fontSize: 16 }));
+      elements.push(arrow(`to-${id}`, `head${t}`, id));
+    });
+  });
+  return elements;
+}
+
+function venn(): Skeleton[] {
+  const size = 320;
+  return [
+    shape("ellipse", "a", 0, 0, size, size, "", { fill: COLORS.red, opacity: 60 }),
+    shape("ellipse", "b", 200, 0, size, size, "", { fill: COLORS.blue, opacity: 60 }),
+    shape("ellipse", "c", 100, 170, size, size, "", { fill: COLORS.green, opacity: 60 }),
+    text("a-label", 50, 100, "Option A", 22),
+    text("b-label", 370, 100, "Option B", 22),
+    text("c-label", 210, 390, "Option C", 22),
+    text("ab", 238, 78, "A + B", 16, COLORS.muted),
+    text("all", 215, 215, "All three", 16),
+  ];
+}
+
+function fishbone(): Skeleton[] {
+  const spineY = 250;
+  const categories = [
+    { name: "People", causes: ["Not enough training", "Unclear owner"] },
+    { name: "Process", causes: ["Too many hand-offs", "No checklist"] },
+    { name: "Tools", causes: ["Slow software", "Missing reports"] },
+    { name: "Materials", causes: ["Late supplies", "Wrong parts"] },
+    { name: "Environment", causes: ["Busy season", "Remote team"] },
+    { name: "Measurement", causes: ["No targets", "Data too late"] },
+  ];
+  const elements: Skeleton[] = [
+    line("spine", [[0, 0], [880, 0]], { x: 0, y: spineY }),
+    box("problem", 880, spineY - 50, 230, 100, "Problem:\nlate deliveries", { fill: COLORS.red }),
+  ];
+  categories.forEach((category, i) => {
+    const top = i < 3;
+    const x = 60 + (i % 3) * 280;
+    const boxY = top ? 30 : 420;
+    elements.push(box(`cat${i}`, x, boxY, 160, 50, category.name, { fill: top ? COLORS.blue : COLORS.yellow, fontSize: 18 }));
+    // The bone runs from the category down (or up) to the spine.
+    const boneStartY = top ? boxY + 50 : boxY;
+    elements.push(line(`bone${i}`, [[0, 0], [120, spineY - boneStartY]], { x: x + 80, y: boneStartY }));
+    category.causes.forEach((cause, c) => {
+      const along = (c + 1) / 3;
+      const causeY = boneStartY + (spineY - boneStartY) * along;
+      elements.push(text(`cause${i}-${c}`, x + 80 + 120 * along + 12, causeY - 10, cause, 14, COLORS.muted));
+    });
+  });
+  return elements;
+}
+
+function conceptMap(): Skeleton[] {
+  return [
+    box("plants", 330, 0, 180, 70, "Plants", { fill: COLORS.green, fontSize: 22 }),
+    shape("ellipse", "sunlight", 0, 220, 180, 80, "Sunlight", { fill: COLORS.yellow }),
+    shape("ellipse", "water", 240, 220, 170, 80, "Water", { fill: COLORS.blue }),
+    box("photosynthesis", 480, 220, 230, 80, "Photosynthesis", { fill: COLORS.violet }),
+    box("food", 500, 430, 190, 70, "Food (sugar)", { fill: COLORS.orange }),
+    box("animals", 160, 430, 190, 70, "Animals", { fill: COLORS.red }),
+    arrow("e1", "plants", "sunlight", "need"),
+    arrow("e2", "plants", "water", "need"),
+    arrow("e3", "plants", "photosynthesis", "carry out"),
+    arrow("e4", "photosynthesis", "food", "makes"),
+    arrow("e5", "food", "animals", "feeds"),
+  ];
+}
+
+function gantt(): Skeleton[] {
+  const labelWidth = 170;
+  const week = { width: 110, gap: 6 };
+  const weeks = 6;
+  const tasks = [
+    { name: "Research", start: 0, end: 2, fill: COLORS.blue },
+    { name: "Design", start: 1, end: 3, fill: COLORS.violet },
+    { name: "Build", start: 2, end: 5, fill: COLORS.green },
+    { name: "Test", start: 4, end: 6, fill: COLORS.yellow },
+    { name: "Launch", start: 5, end: 6, fill: COLORS.red },
+  ];
+  const columnX = (index: number) => labelWidth + index * (week.width + week.gap);
+  const elements: Skeleton[] = [text("title", 0, -60, "Project plan", 28)];
+  for (let w = 0; w < weeks; w++) {
+    elements.push(box(`week${w}`, columnX(w), 0, week.width, 40, `Week ${w + 1}`, { fill: COLORS.grey, fontSize: 16 }));
+  }
+  tasks.forEach((task, t) => {
+    const y = 60 + t * 60;
+    elements.push(text(`task${t}`, 0, y + 10, task.name, 18));
+    const x = columnX(task.start);
+    const width = columnX(task.end) - week.gap - x;
+    elements.push(box(`bar${t}`, x, y, width, 40, "", { fill: task.fill }));
+  });
+  return elements;
 }

@@ -2,6 +2,7 @@
 // own converter. Both libraries are loaded on first use, as Mermaid is large.
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
+import { loadFontsFor } from "@/lib/editorFonts";
 
 export interface ConvertedDiagram {
   elements: ExcalidrawElement[];
@@ -15,21 +16,27 @@ export async function mermaidToElements(code: string): Promise<ConvertedDiagram>
     import("@excalidraw/excalidraw"),
   ]);
   const { elements, files } = await parseMermaidToExcalidraw(code);
-  return {
-    elements: convertToExcalidrawElements(elements, { regenerateIds: true }) as ExcalidrawElement[],
-    files: files ?? {},
-  };
+  const convert = () => convertToExcalidrawElements(elements, { regenerateIds: true }) as ExcalidrawElement[];
+  // Labels are sized in the hand-drawn font, so load it and measure again.
+  await loadFontsFor(convert());
+  return { elements: convert(), files: files ?? {} };
 }
 
-/** A small SVG of the diagram for the dialog's preview. */
-export async function diagramPreview(diagram: ConvertedDiagram): Promise<string> {
+/**
+ * An SVG of the diagram. Previews skip embedding the font (much faster); pass
+ * inlineFonts for a file people download, so it looks right anywhere.
+ */
+export async function diagramPreview(
+  diagram: ConvertedDiagram,
+  { inlineFonts = false }: { inlineFonts?: boolean } = {},
+): Promise<string> {
   const { exportToSvg } = await import("@excalidraw/excalidraw");
   const svg = await exportToSvg({
     elements: diagram.elements,
     files: diagram.files,
     appState: { exportBackground: false },
     exportPadding: 12,
-    skipInliningFonts: true,
+    skipInliningFonts: !inlineFonts,
   });
   return svg.outerHTML;
 }

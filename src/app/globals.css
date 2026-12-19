@@ -1,3 +1,12 @@
+/* The editor's hand-drawn font (Latin subset), for diagrams drawn outside the
+   editor: template pictures and the Mermaid editor's hand-drawn preview. */
+@font-face {
+  font-family: "Excalifont";
+  src: url("/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+20-7e, U+a0-ff, U+2013-2014, U+2018-201e, U+2022, U+2026;
+}
+
 :root {
   /* Periwinkle sky: white clouds, navy ink, soft blue accents. */
   --sky: #9db2ff;
