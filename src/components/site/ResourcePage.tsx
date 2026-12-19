@@ -4,7 +4,7 @@ import { routes } from "@/lib/routes";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { SkyBackdrop } from "@/components/ui/Sky";
 import { JsonLd } from "./JsonLd";
-import { RESOURCE_LINKS } from "./resources";
+import { COMPARE_LINKS, RESOURCE_LINKS } from "./resources";
 import { SiteNav } from "./SiteNav";
 import styles from "./ResourcePage.module.css";
 
@@ -14,6 +14,7 @@ export function ResourcePage({
   eyebrow,
   title,
   lead,
+  action,
   children,
 }: {
   /** The page's route, for its breadcrumb in search results. */
@@ -21,6 +22,8 @@ export function ResourcePage({
   eyebrow: string;
   title: string;
   lead: string;
+  /** Optional call to action under the lead, such as a button that opens a template. */
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -32,11 +35,12 @@ export function ResourcePage({
         <p className={styles.eyebrow}>{eyebrow}</p>
         <h1>{title}</h1>
         <p className={styles.lead}>{lead}</p>
+        {action && <div className={styles.action}>{action}</div>}
       </header>
       <main className={styles.content}>{children}</main>
       <footer className={styles.footer}>
         <nav className={styles.footerLinks} aria-label="Resources">
-          {RESOURCE_LINKS.map((link) => (
+          {[...RESOURCE_LINKS, ...COMPARE_LINKS].map((link) => (
             <Link key={link.href} href={link.href}>
               {link.title}
             </Link>

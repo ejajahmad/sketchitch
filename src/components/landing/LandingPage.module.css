@@ -344,6 +344,54 @@
   line-height: 1.55;
 }
 
+.sectionLead {
+  max-width: 40em;
+  margin: 12px auto 0;
+  text-align: center;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--on-sky) 88%, transparent);
+}
+
+.sectionLink {
+  margin-top: 28px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.sectionLink a,
+.feature h3 a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.faq {
+  max-width: 820px;
+  margin: 32px auto 0;
+  display: grid;
+  gap: 12px;
+}
+
+.faqItem {
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 4px 5px 0 var(--cloud-edge);
+  padding: 18px 22px;
+}
+
+.faqItem summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.faqItem p {
+  margin-top: 10px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
 .steps {
   list-style: none;
   margin-top: 32px;
@@ -466,4 +514,11 @@
   .steps {
     grid-template-columns: 1fr;
   }
+}
+
+.footerLinks {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
 }

@@ -3,6 +3,8 @@
 
 import type { Metadata, MetadataRoute } from "next";
 import { APP_NAME, AUTHOR_NAME, AUTHOR_URL, REPO_URL } from "./config";
+import { HOME_FAQ, type FaqItem } from "./faq";
+import { ALL_GUIDES } from "./guides";
 import { routes } from "./routes";
 
 /** The public address. Canonical links and the sitemap always point here, even from preview deploys. */
@@ -18,16 +20,20 @@ interface PublicPage {
   title: string;
   description: string;
   priority: number;
+  /** When the page's content last changed (YYYY-MM-DD). Update it with the copy, not on every deploy. */
+  lastModified: string;
+  /** A parent page for the breadcrumb trail, if it sits under one. */
+  parent?: string;
 }
 
-/** Pages worth finding in search. App pages hold private drawings and stay out. */
-export const PUBLIC_PAGES: readonly PublicPage[] = [
-  { path: routes.home, title: HOME_TITLE, description: HOME_DESCRIPTION, priority: 1 },
+const SITE_PAGES: readonly PublicPage[] = [
+  { path: routes.home, title: HOME_TITLE, description: HOME_DESCRIPTION, priority: 1, lastModified: "2026-12-19" },
   {
     path: routes.start,
     title: "How to start",
     description: "Make your first drawing, present it and share it in a few minutes. No sign-up or install needed.",
     priority: 0.8,
+    lastModified: "2026-12-19",
   },
   {
     path: routes.useCases,
@@ -35,6 +41,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     description:
       "Mind maps, flowcharts, architecture diagrams, wireframes, retros, roadmaps and more, with the quickest way to start each one.",
     priority: 0.8,
+    lastModified: "2026-12-19",
   },
   {
     path: routes.docs,
@@ -42,8 +49,22 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     description:
       "How every feature works: canvas, shortcuts, templates, Mermaid, mind maps, presenting, exporting, sharing and backups.",
     priority: 0.7,
+    lastModified: "2026-12-11",
   },
 ];
+
+/** Use-case, Mermaid and comparison pages (see guides.ts). */
+const GUIDE_PAGES: readonly PublicPage[] = ALL_GUIDES.map((guide) => ({
+  path: guide.path,
+  title: guide.title,
+  description: guide.description,
+  priority: guide.kind === "use-case" ? 0.7 : 0.6,
+  lastModified: guide.lastModified,
+  parent: guide.kind === "use-case" ? routes.useCases : undefined,
+}));
+
+/** Pages worth finding in search. App pages hold private drawings and stay out. */
+export const PUBLIC_PAGES: readonly PublicPage[] = [...SITE_PAGES, ...GUIDE_PAGES];
 
 export function absoluteUrl(path: string): string {
   return new URL(path, SITE_URL).toString();
@@ -86,6 +107,7 @@ export const PRIVATE_PAGE_ROBOTS: Metadata["robots"] = { index: false, follow: f
 export function sitemapEntries(): MetadataRoute.Sitemap {
   return PUBLIC_PAGES.map((page) => ({
     url: absoluteUrl(page.path),
+    lastModified: page.lastModified,
     changeFrequency: "monthly",
     priority: page.priority,
   }));
@@ -124,20 +146,43 @@ export function homeJsonLd(): JsonLd {
         sameAs: [REPO_URL],
         author: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL },
       },
+      faqPage(HOME_FAQ),
     ],
   };
 }
 
-/** Home > page trail, shown in place of the bare URL in search results. */
+/** Home > (parent >) page trail, shown in place of the bare URL in search results. */
 export function breadcrumbJsonLd(path: string): JsonLd {
   const page = findPublicPage(path);
+  const trail = page.parent ? [findPublicPage(page.parent), page] : [page];
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: APP_NAME, item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: page.title, item: absoluteUrl(path) },
+      ...trail.map((step, index) => ({
+        "@type": "ListItem",
+        position: index + 2,
+        name: step.title,
+        item: absoluteUrl(step.path),
+      })),
     ],
+  };
+}
+
+/** Questions and answers, so search can show them under the page's result. */
+export function faqJsonLd(items: readonly FaqItem[]): JsonLd {
+  return { "@context": "https://schema.org", ...faqPage(items) };
+}
+
+function faqPage(items: readonly FaqItem[]): JsonLd {
+  return {
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 }
 

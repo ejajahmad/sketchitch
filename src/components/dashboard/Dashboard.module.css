@@ -145,6 +145,8 @@
 }
 
 .iconButton {
+  display: inline-grid;
+  place-items: center;
   border: none;
   background: none;
   width: 26px;

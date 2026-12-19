@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import type { FolderFilter } from "@/lib/dashboard";
 import type { Folder } from "@/lib/types";
 import styles from "./Dashboard.module.css";
@@ -36,7 +37,7 @@ export function FolderList(props: Props) {
         <div key={folder.id} className={styles.folderRow}>
           <FolderButton label={folder.name} active={isActive(folder.id)} onClick={() => onSelect(folder.id)} />
           <button className={styles.iconButton} onClick={() => onRename(folder)} aria-label={`Rename ${folder.name}`} title="Rename">
-            ✎
+            <Pencil size={14} strokeWidth={2} aria-hidden="true" />
           </button>
           <button className={styles.iconButton} onClick={() => onDelete(folder)} aria-label={`Delete ${folder.name}`} title="Delete">
             ×

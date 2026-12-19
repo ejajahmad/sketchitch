@@ -48,6 +48,10 @@
   text-wrap: pretty;
 }
 
+.action {
+  margin-top: 24px;
+}
+
 .content {
   width: 100%;
   max-width: 1120px;

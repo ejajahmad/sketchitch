@@ -12,3 +12,11 @@ export const RESOURCE_LINKS: readonly ResourceLink[] = [
   { href: routes.useCases, title: "Use cases", description: "Ideas for what to sketch and how" },
   { href: routes.docs, title: "Documentation", description: "Every feature, explained" },
 ];
+
+/** Comparison and Mermaid pages, linked from page footers rather than the menu. */
+export const COMPARE_LINKS: readonly ResourceLink[] = [
+  { href: routes.mermaidToExcalidraw, title: "Mermaid to Excalidraw", description: "Turn Mermaid code into a diagram" },
+  { href: routes.excalidrawAlternative, title: "Excalidraw alternative", description: "Same editor, more around it" },
+  { href: routes.miroAlternative, title: "Miro alternative", description: "A lighter, free whiteboard" },
+  { href: routes.drawioAlternative, title: "draw.io alternative", description: "Sketch diagrams fast" },
+];

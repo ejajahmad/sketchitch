@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { HOME_FAQ } from "../faq";
+import { ALL_GUIDES, findGuide } from "../guides";
 import { routes } from "../routes";
 import {
   PUBLIC_PAGES,
@@ -19,7 +21,23 @@ describe("sitemap", () => {
       `${SITE_URL}/start`,
       `${SITE_URL}/use-cases`,
       `${SITE_URL}/docs`,
+      `${SITE_URL}/use-cases/mind-map-maker`,
+      `${SITE_URL}/use-cases/flowchart-maker`,
+      `${SITE_URL}/use-cases/architecture-diagram-tool`,
+      `${SITE_URL}/use-cases/wireframe-tool`,
+      `${SITE_URL}/use-cases/retrospective-board`,
+      `${SITE_URL}/mermaid-to-excalidraw`,
+      `${SITE_URL}/excalidraw-alternative`,
+      `${SITE_URL}/miro-alternative`,
+      `${SITE_URL}/drawio-alternative`,
     ]);
+  });
+
+  it("gives every page a real last-modified date", () => {
+    for (const entry of sitemapEntries()) {
+      expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Number.isNaN(Date.parse(String(entry.lastModified)))).toBe(false);
+    }
   });
 
   it("leaves out the private app pages", () => {
@@ -78,6 +96,27 @@ describe("structured data", () => {
   it("builds a two-step breadcrumb ending at the page", () => {
     const items = breadcrumbJsonLd(routes.useCases).itemListElement as Record<string, unknown>[];
     expect(items.map((item) => item.item)).toEqual([SITE_URL, `${SITE_URL}/use-cases`]);
+  });
+
+  it("adds the parent page to a use case's breadcrumb", () => {
+    const items = breadcrumbJsonLd(routes.useCase("flowchart-maker")).itemListElement as Record<string, unknown>[];
+    expect(items.map((item) => item.item)).toEqual([
+      SITE_URL,
+      `${SITE_URL}/use-cases`,
+      `${SITE_URL}/use-cases/flowchart-maker`,
+    ]);
+  });
+
+  it("answers the home page's questions in FAQ structured data", () => {
+    const graph = homeJsonLd()["@graph"] as Record<string, unknown>[];
+    const faq = graph.find((node) => node["@type"] === "FAQPage");
+    expect((faq?.mainEntity as unknown[]).length).toBe(HOME_FAQ.length);
+  });
+
+  it("links every guide only to guides that exist", () => {
+    for (const guide of ALL_GUIDES) {
+      for (const path of guide.related) expect(findGuide(path), `${guide.path} -> ${path}`).toBeDefined();
+    }
   });
 
   it("escapes < so the JSON can't close its script tag", () => {
